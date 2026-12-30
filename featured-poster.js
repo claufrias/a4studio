@@ -38,8 +38,7 @@ function draw(ctx,{title,product,entero,centavos,offer,details,validity,image,so
  ctx.fillStyle=INK;ctx.fillRect(32,27,836,82);const period=validityLabel(validity,title);
  if(validity?.desde||validity?.hasta){
    ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';
-   ctx.font='700 17px Arial,sans-serif';ctx.fillText('VIGENCIA',450,48);
-   ctx.font='600 24px Arial,sans-serif';ctx.fillText(period,450,80,796);
+   ctx.font='600 24px Arial,sans-serif';ctx.fillText(period,450,68,796);
  }else drawText(ctx,period,47,34,806,68,33,'700','#fff','center');
  if(percent>0){ctx.fillStyle=RED;ctx.beginPath();ctx.arc(194,214,92,0,Math.PI*2);ctx.fill();drawText(ctx,`${percent}%`,111,148,166,86,78,'900','#fff','center');ctx.fillStyle='#fff';ctx.fillRect(123,239,142,27);drawText(ctx,'DESCUENTO',129,241,130,23,19,'800',RED,'center');}
  if(image){const sx=sourceRect?.sx||0,sy=sourceRect?.sy||0,sw=sourceRect?.sw||image.naturalWidth||image.width,sh=sourceRect?.sh||image.naturalHeight||image.height;const r=fitImage(sw,sh,percent?imageBox:{x:52,y:155,w:796,h:625});if(r)ctx.drawImage(image,sx,sy,sw,sh,r.x,r.y,r.w,r.h);}
