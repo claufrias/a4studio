@@ -38,3 +38,15 @@ test('IVA por producto: ida y vuelta en centavos sin modificar la oferta',()=>{
  assert.equal(renderer.parseAmount('12,3,4'),null);
  assert.equal(renderer.normalizeDetails({taxRate:'21'}).taxRate,'21');
 });
+test('Mostrar u ocultar el neto conserva el precio y la vigencia sin rótulo',()=>{
+ const texts=[],ctx=new Proxy({measureText:t=>({width:t.length*10}),fillText:t=>texts.push(t)},{get:(o,k)=>o[k]||(()=>{})});
+ const data={product:'Ejemplo',entero:2720,centavos:0,validity:{desde:'2026-12-30',hasta:'2026-12-31'},details:{taxRate:'21'}};
+ for(const visible of [true,false,true]){
+   texts.length=0;
+   data.details.showTax=visible;
+   renderer.draw(ctx,data);
+   assert.equal(texts.join(' ').includes('$2.247,93'),visible);
+   assert.ok(texts.includes('$2.720'));
+   assert.ok(texts[0].includes('30 de diciembre')&&!texts.includes('VIGENCIA'));
+ }
+});

@@ -23,7 +23,7 @@ function netText(normal,r){
  const n=taxCents(moneyCents(normal.entero,normal.centavos),r);
  return n===null?'':priceText(Math.floor(n/100),n%100);
 }
-function normalizeDetails(value){return{taxRate:rate(value?.taxRate),offerSet:value?.offerSet===true,taxPrice:String(value?.taxPrice??'').trim().slice(0,24),unitPrice:String(value?.unitPrice??'').trim().slice(0,100),terms:String(value?.terms??'').trim().slice(0,400)};}
+function normalizeDetails(value){return{showTax:value?.showTax!==false,taxRate:rate(value?.taxRate),offerSet:value?.offerSet===true,taxPrice:String(value?.taxPrice??'').trim().slice(0,24),unitPrice:String(value?.unitPrice??'').trim().slice(0,100),terms:String(value?.terms??'').trim().slice(0,400)};}
 function dateLabel(value){if(!/^\d{4}-\d{2}-\d{2}$/.test(String(value||'')))return '';const d=new Date(value+'T12:00:00Z');if(Number.isNaN(d.getTime())||d.toISOString().slice(0,10)!==value)return '';return new Intl.DateTimeFormat('es-AR',{day:'numeric',month:'long',year:'numeric',weekday:'long',timeZone:'UTC'}).format(d).replace(',', '');}
 function validityLabel(v,title){const from=dateLabel(v?.desde),to=dateLabel(v?.hasta);return from&&to?`Del ${from} al ${to}`:from?`Desde el ${from}`:to?`Hasta el ${to}`:String(title||'PRECIO DESTACADO');}
 function wordsToLines(ctx,text,maxWidth){const lines=[];let line='';for(const word of String(text||'').trim().split(/\s+/).filter(Boolean)){const next=line?line+' '+word:word;if(line&&ctx.measureText(next).width>maxWidth){lines.push(line);line=word;}else line=next;}if(line)lines.push(line);return lines;}
@@ -32,7 +32,8 @@ function drawText(ctx,text,x,y,w,h,maxSize,weight,color,align='left',vertical='m
  const {size,lines}=fitText(ctx,text,w,h,maxSize,weight);ctx.font=`${weight} ${size}px Arial,sans-serif`;ctx.fillStyle=color;ctx.textAlign=align;ctx.textBaseline='middle';const lh=size*1.14;const top=vertical==='top'?y+lh/2:y+(h-(lines.length-1)*lh)/2;const tx=align==='center'?x+w/2:x;ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();lines.forEach((l,i)=>ctx.fillText(l,tx,top+i*lh,w));ctx.restore();}
 function draw(ctx,{title,product,entero,centavos,offer,details,validity,image,sourceRect}){
  const d=normalizeDetails(details),normal={entero,centavos},shown=d.offerSet?offer||normal:normal;
- if(d.taxRate)d.taxPrice=netText(normal,d.taxRate);
+ if(!d.showTax)d.taxPrice='';
+ else if(d.taxRate)d.taxPrice=netText(normal,d.taxRate);
  const percent=discountPercent(normal,shown),normalCents=moneyCents(entero,centavos),shownCents=moneyCents(shown.entero,shown.centavos);
  ctx.save();ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
  ctx.fillStyle=INK;ctx.fillRect(32,27,836,82);const period=validityLabel(validity,title);
