@@ -11,6 +11,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" referrerpolicy="no-referrer">
 <link rel="stylesheet" href="a4studio.css?v=20261230-folleto">
+<link rel="stylesheet" href="mobile-editor.css?v=1">
+<script src="mobile-editor.js?v=1"></script>
 </head>
 <body data-a4-studio="true">
 
@@ -488,8 +490,7 @@ natural 170 g</textarea>
     }
 
     function isMobileViewport() {
-      const shortEdge = Math.min(window.innerWidth, window.innerHeight);
-      return window.innerWidth <= 900 || (navigator.maxTouchPoints > 0 && shortEdge <= 1024);
+      return window.matchMedia('(max-width: 900px)').matches;
     }
 
     function syncMobileUiMode() {
@@ -2317,8 +2318,10 @@ natural 170 g</textarea>
       canvasOffsetX = (containerRect.width - CANVAS_W * canvasScale) / 2;
       canvasOffsetY = (containerRect.height - CANVAS_H * canvasScale) / 2;
       
-      viewCanvas.width = containerRect.width;
-      viewCanvas.height = containerRect.height;
+      const density = document.body.classList.contains('mobile-ui') ? Math.min(3,window.devicePixelRatio||1) : 1;
+      viewCanvas.width = Math.round(containerRect.width*density);
+      viewCanvas.height = Math.round(containerRect.height*density);
+      viewCtx.setTransform(density,0,0,density,0,0);
       viewCtx.clearRect(0, 0, viewCanvas.width, viewCanvas.height);
       drawToMainCanvas();
       
@@ -2859,6 +2862,9 @@ natural 170 g</textarea>
         mostrarHeaderTools(false);
       }
       const imagePanel = document.getElementById('imageSearchPanel');
+      document.body.classList.toggle('phone-consumo',consumoMode);
+      if (consumoMode && document.body.classList.contains('mobile-image-open')) window.closeMobileTransientPanels();
+      if (consumoMode && document.getElementById('panel').dataset.section==='3') document.getElementById('panel').querySelector('.phone-tabs button')?.click();
       if (imagePanel) imagePanel.style.display = consumoMode ? 'none' : '';
       if (consumoMode) syncConsumoPanelFromState();
     }
@@ -3169,6 +3175,8 @@ natural 170 g</textarea>
       ensurePdfPrintStyles();
       const savedState = JSON.parse(JSON.stringify(serializeState()));
       const normalized = normalizeSerializedState(savedState);
+      const problems = window.A4Mobile.validate(normalized.pages);
+      if (problems) return alert(problems);
       const renderedCanvases = [];
       let cleanupScheduled = false;
 
@@ -3466,7 +3474,9 @@ natural 170 g</textarea>
           endpoint: window.A4_STORE_REGISTRY_ENDPOINT,
           onReady: () => {
             if (!fondoActual) abrirModalFondo({ showApplyAll: false, required: true });
-            window.A4CarrefourOnboarding.start();
+            if (isIOSPlatform || isAndroidPlatform || (window.matchMedia("(pointer: coarse)").matches && isMobileViewport())) {
+              document.body.classList.add('phone-manual');
+            } else window.A4CarrefourOnboarding.start();
           }
         });
       }, 280);
@@ -4047,7 +4057,25 @@ natural 170 g</textarea>
       };
     }
 
+    let pinch=null;
+    function fingerPair(touches) {
+      const [a,b]=touches;
+      const rect=viewCanvas.getBoundingClientRect();
+      return {
+        x:((a.clientX+b.clientX)/2-rect.left-canvasOffsetX)/canvasScale,
+        y:((a.clientY+b.clientY)/2-rect.top-canvasOffsetY)/canvasScale,
+        distance:Math.max(1, Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY))
+      };
+    }
     function onTouchStart(e) {
+      if(isMobileViewport() && e.touches.length===2 && !cropMode){
+        e.preventDefault();
+        if(activeTouchId!==null) onTouchCancel(e);
+        const pair=fingerPair(e.touches);
+        pinch={...pair,zoom:visualZoom,x:(pair.x-visualOffsetX)/visualZoom,y:(pair.y-visualOffsetY)/visualZoom};
+        return;
+      }
+      if(pinch)return;
       if (!e.changedTouches || !e.changedTouches.length || activeTouchId !== null) return;
       ignoreMouseEventsUntil = Date.now() + 700;
       lastPointerType = 'touch';
@@ -4057,6 +4085,17 @@ natural 170 g</textarea>
     }
 
     function onTouchMove(e) {
+      if(pinch){
+        e.preventDefault();
+        if(e.touches.length===2){
+          const pair=fingerPair(e.touches);
+          visualZoom=Math.max(1,Math.min(5,pinch.zoom*pair.distance/pinch.distance));
+          visualOffsetX=Math.min(0,Math.max(CANVAS_W*(1-visualZoom),pair.x-pinch.x*visualZoom));
+          visualOffsetY=Math.min(0,Math.max(CANVAS_H*(1-visualZoom),pair.y-pinch.y*visualZoom));
+          updateView();
+        }
+        return;
+      }
       if (activeTouchId === null) return;
       const touch = getTouchById(e.changedTouches, activeTouchId) || getTouchById(e.touches, activeTouchId);
       if (!touch) return;
@@ -4065,6 +4104,7 @@ natural 170 g</textarea>
     }
 
     function onTouchEnd(e) {
+      if(pinch && e.touches.length<2){pinch=null;ignoreMouseEventsUntil=Date.now()+700;return;}
       if (activeTouchId === null) return;
       const touch = getTouchById(e.changedTouches, activeTouchId);
       if (!touch) return;
@@ -4075,6 +4115,7 @@ natural 170 g</textarea>
     }
 
     function onTouchCancel(e) {
+      pinch=null;
       if (activeTouchId === null) return;
       const touch = getTouchById(e.changedTouches, activeTouchId) || (e.changedTouches && e.changedTouches[0]);
       if (touch) onMouseUp(buildTouchMouseEvent(e, touch, 0, 0));
@@ -5850,6 +5891,7 @@ natural 170 g</textarea>
           mostrarHeaderTools(!isFeaturedMode());
           updateView();
           captureStateChange(historyMessage);
+          if (typeof window !== "undefined" && window.document?.body?.classList.contains("mobile-image-open")) window.closeMobileTransientPanels();
           setImageSearchStatus(successStatus);
           resolve(true);
         };
@@ -6160,6 +6202,11 @@ natural 170 g</textarea>
       })),
       apply: (type, allPages) => window.seleccionarFondo(type, { allPages }),
       requestClose: () => window.cerrarModalFondo()
+    });
+    window.A4Mobile?.mount({
+      page:()=>buildPageStateFromCurrent(pages[currentPageIndex]),
+      cropping:()=>cropMode, clear:deseleccionarTodo, redraw:updateView,
+      preview:()=>{deseleccionarTodo();updateView();return mainCanvas;}
     });
     mostrarModalInicial();
   })();

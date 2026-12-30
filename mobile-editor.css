@@ -1,0 +1,79 @@
+.phone-only {display:none!important}
+@media screen and (max-width:900px) {
+ body.mobile-ui {--topbar:calc(60px + var(--mobile-safe-top));--dock:calc(84px + var(--mobile-safe-bottom));--space:calc(100dvh - var(--topbar) - var(--dock));background:#edf1f7}
+ body.mobile-ui #undoPanel,body.mobile-ui #panel .sidebar-brand,body.mobile-ui .image-search-label,
+ body.mobile-ui :is(#header,#panel,#pagesPanel,#imageSearchPanel,#quickToolsPanel,#titleToolsPanel)::after,
+ body.mobile-ui.mobile-sheet-open :is(#quickToolsPanel,#titleToolsPanel).show-panel,
+ body.mobile-ui #pagesPanel .icon-only i {display:none!important}
+ body.mobile-ui .phone-only {display:flex!important}
+ body.mobile-ui #mobileTopBar {height:var(--topbar);min-height:0;padding:var(--mobile-safe-top) 8px 0}
+ body.mobile-ui .mobile-top-side {gap:2px}
+ body.mobile-ui .mobile-icon-btn {width:44px;height:44px;min-width:44px;display:grid;place-items:center;background:none;border:none;box-shadow:none;color:#184cad}
+ body.mobile-ui .mobile-export {background:#175de4;color:white;border-radius:15px}
+ body.mobile-ui .mobile-top-title {font-size:16px;letter-spacing:-.4px}
+ body.mobile-ui .mobile-top-subtitle {font-size:11px;letter-spacing:.1px;text-transform:none}
+ body.mobile-ui #mobileBottomDock {grid-template-columns:repeat(4,minmax(0,1fr));padding:5px;gap:3px}
+ body.mobile-ui #mobileBottomDock button {display:flex;min-width:0;align-items:center;justify-content:center;font-size:12px;line-height:1.1;gap:3px;min-height:56px}
+ body.mobile-ui #canvas-container {position:fixed!important;inset:var(--topbar) 0 var(--dock)!important;margin:auto!important;width:min(calc(100vw - 24px),calc((var(--space) - 16px)*.75))!important;height:auto!important;aspect-ratio:3/4;min-height:0!important;padding:0!important;display:block!important;overflow:hidden;border-radius:4px;box-shadow:0 6px 24px #243d6226;background:white}
+ body.mobile-ui #canvas-container::before {display:none}
+ body.mobile-ui #canvas-container #viewCanvas {display:block;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;touch-action:none;border-radius:0!important;box-shadow:none}
+ body.mobile-ui :is(#panel,#header,#pagesPanel,#imageSearchPanel,#quickToolsPanel,#titleToolsPanel) {position:fixed!important;top:auto!important;left:0!important;right:0!important;bottom:var(--dock)!important;height:auto!important;max-height:var(--space)!important;width:min(100%,580px)!important;margin-inline:auto!important;overflow:auto!important;overscroll-behavior:contain;padding:0 12px 12px!important;background:#f5f7fc!important;border-radius:22px!important;z-index:86!important;transform:none!important;box-sizing:border-box}
+ body.mobile-ui #panel {height:min(var(--space),600px)!important}
+ body.mobile-ui .phone-bar {justify-content:space-between;align-items:center;position:sticky;top:0;height:56px;z-index:10;background:#f5f7fc;font-size:18px;color:#142240;font-weight:750;padding-left:6px}
+ body.mobile-ui .phone-bar button {background:transparent!important;box-shadow:none!important;color:#1856ce!important;border:0!important;font-size:16px;width:auto!important;min-height:44px;padding:0 12px}
+ body.mobile-ui #panel .phone-tabs {position:sticky;top:56px;z-index:9;background:#f5f7fc;padding-bottom:8px;gap:2px}
+ body.mobile-ui #panel .phone-tabs button {flex:1;min-width:0;font-size:13px;min-height:44px;letter-spacing:0;padding:0;border-radius:12px;border:none;background:#e7ecf6;color:#364968;box-shadow:none}
+ body.mobile-ui #panel .phone-tabs button[aria-pressed=true] {color:white;background:#175de4}
+ body.mobile-ui #panel:not([data-section="0"]) #productoSection,
+ body.mobile-ui #panel:not([data-section="1"]) #preciosSection,
+ body.mobile-ui #panel:not([data-section="2"]) #vigenciaCard,
+ body.mobile-ui #panel:not([data-section="3"]) #personalizarCard,
+ body.mobile-ui #panel:not([data-section="3"]) .tips-button,
+ body.mobile-ui.phone-consumo #panel .phone-tabs button:last-child,
+ body.mobile-ui.phone-consumo #mobileBottomDock [data-mobile-panel="mobile-image-open"] {display:none!important}
+ body.mobile-ui.phone-consumo #mobileBottomDock {grid-template-columns:repeat(3,1fr)}
+ body.mobile-ui #panel .card {margin:0 0 8px;padding:14px;min-width:0;max-width:100%}
+ body.mobile-ui #panel :is(input:not([type=checkbox]),textarea,select),body.mobile-ui dialog input {min-width:0;max-width:100%;font-size:16px!important;min-height:46px;line-height:1.35;scroll-margin:120px 0 24px}
+ body.mobile-ui #panel :is(label,.card-title,summary),body.mobile-ui .product-suggestions button {font-size:14px;line-height:1.35}
+ body.mobile-ui #panel .validity-row {display:grid;grid-template-columns:1fr;gap:12px}
+ body.mobile-ui #panel input[type=date] {width:100%;appearance:none;text-align:left}
+ body.mobile-ui #panel .precio-input-group {display:grid;grid-template-columns:minmax(0,1fr) 78px}
+ body.mobile-ui :is(#header,#panel,#pagesPanel,#imageSearchPanel) button {min-height:44px;min-width:0;font-size:14px;touch-action:manipulation}
+ body.mobile-ui #header .header-action-bar,body.mobile-ui #imageSearchPanel .image-panel-dual-actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ body.mobile-ui :is(#header,#imageSearchPanel) .header-combo-btn,body.mobile-ui #pagesPanel .page-mini-btn {min-width:0;width:100%;min-height:48px;padding:8px 3px;white-space:normal;font-size:14px}
+ body.mobile-ui #pagesPanel .page-chip {min-width:44px}
+ body.mobile-ui #pagesPanel .page-nav-row {grid-template-columns:48px 1fr 48px}
+ body.mobile-ui #pagesPanel .icon-only {width:46px;height:46px}
+ body.mobile-ui #modalFondo.modal .promotion-picker-actions {display:flex!important;gap:8px}
+ body.mobile-ui #modalFondo.modal #promotionConfirm {flex:1;min-height:46px;font-size:15px}
+ body.mobile-ui #modalFondo.modal .discount-option-destacado .discount-badge {font-size:14px}
+ body.mobile-ui .modal:not(#modalFondo) .modal-content,body.mobile-ui dialog {max-height:calc(100dvh - 24px);overflow:auto;max-width:calc(100vw - 24px)}
+ body.mobile-ui.phone-keyboard :is(#mobileTopBar,#mobileBottomDock,#panel .phone-bar) {display:none!important}
+ body.mobile-ui.phone-keyboard :is(#panel,#imageSearchPanel,#header,#pagesPanel) {top:var(--phone-top)!important;bottom:auto!important;max-height:var(--phone-height)!important;height:var(--phone-height)!important;border-radius:0!important}
+ body.mobile-ui.phone-keyboard #panel .phone-tabs {top:0}
+}
+@media screen and (max-width:900px) and (max-height:500px){
+ body.mobile-ui {--dock:calc(59px + var(--mobile-safe-bottom));--topbar:calc(46px + var(--mobile-safe-top))}
+ body.mobile-ui #mobileBottomDock {padding:2px;bottom:calc(3px + var(--mobile-safe-bottom))}
+ body.mobile-ui #mobileBottomDock button {min-height:44px;flex-direction:row}
+ body.mobile-ui #mobileTopBar {padding-inline:max(8px,env(safe-area-inset-left)) max(8px,env(safe-area-inset-right))}
+ body.mobile-ui #panel .phone-bar {display:none!important}
+ body.mobile-ui #panel .phone-tabs {top:0}
+}
+@media print {#mobileTopBar,#mobileBottomDock,.phone-only {display:none!important}}
+.manual-note,body.phone-manual #panel #carrefourCard {display:none!important}
+body.phone-manual #panel .manual-note {display:block!important;font-size:13px;color:#465a77;line-height:1.45;margin:12px 0 0}
+@media screen and (max-width:900px){
+ body.mobile-ui #imageSearchPanel .image-panel-dual-actions:has(#cropToggleBtn):has(#imageResetBtn:disabled) {display:none}
+ body.mobile-ui.featured-mode #imageSearchPanel .image-panel-dual-actions:has(#cropToggleBtn) {grid-template-columns:1fr}
+ body.mobile-ui #pagesPanel .page-actions-row {display:grid;grid-template-columns:repeat(3,1fr)}
+ body.mobile-ui #pagesPanel .page-mini-btn {font-size:12px}
+ body.mobile-ui #panel .sidebar-connection-bar {flex-wrap:wrap}
+ body.mobile-ui #modalFondo .discount-option-destacado .discount-preview::before {content:'%';color:white;font-size:20px;font-weight:800}
+}
+@media print {
+ html body.mobile-ui > :is(#panel,#header,#imageSearchPanel,#pagesPanel,#quickToolsPanel,#titleToolsPanel,#mobileUiScrim,#mobileTopBar,#mobileBottomDock,#canvas-container,#undoPanel) {display:none!important}
+}
+@media print {
+ html body.mobile-ui.mobile-sheet-open > :is(#header,#pagesPanel,#imageSearchPanel,#panel) {display:none!important}
+}
