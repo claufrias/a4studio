@@ -1,0 +1,16 @@
+{
+  "name": "a4studio-tiendas",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-12-30",
+  "workers_dev": true,
+  "observability": {
+    "enabled": false
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "a4studio-tiendas",
+      "database_id": "d9b3b86f-33b8-46a2-8954-35a8a29bf9c8"
+    }
+  ]
+}
