@@ -107,6 +107,7 @@ test('guardar, restaurar y crear otra página conservan Cuenta Digital 10% y su 
     'createBlankPageTemplate', 'normalizePageState', 'buildPageStateFromCurrent'
   ];
   const api = contextFor(names, {
+    window: { A4FeaturedPoster: require('../featured-poster.js') },
     CONSUMO_MAX_ITEMS: 4, pageSequence: 1, currentPageIndex: 0,
     pages: [{ fondoActual: 'carrefour10', fondoPersonalizado: true }]
   });

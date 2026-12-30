@@ -4963,3 +4963,8 @@ body #modalFondo.modal.promotion-picker {
 body.featured-mode #personalizarCard .sidebar-style-group:not(#tituloCard),
 body.featured-mode #tituloCard .tool-group, body.featured-mode #tituloCard .color-row,
 body.featured-mode #cropToggleBtn { display:none !important; }
+
+.featured-hint { color:#546b80; }
+#featuredDetailsFields:not([hidden]) { margin:12px 0; }
+#featuredDetailsFields label { display:block; margin-top:9px; }
+#featuredDetailsFields input,#featuredDetailsFields textarea { width:100%; box-sizing:border-box; }

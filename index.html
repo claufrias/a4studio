@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" referrerpolicy="no-referrer">
-<link rel="stylesheet" href="a4studio.css?v=20261230-destacado">
+<link rel="stylesheet" href="a4studio.css?v=20261230-folleto">
 </head>
 <body data-a4-studio="true">
 
@@ -138,13 +138,21 @@ natural 170 g</textarea>
       </div>
     </div>
     <div id="discountedPriceGroup">
-    <label class="field-spacer" for="precioOfertaEntero">Precio final</label>
+    <label id="offerPriceLabel" class="field-spacer" for="precioOfertaEntero">Precio final</label>
     <div class="precio-row">
       <div class="precio-input-group">
         <input id="precioOfertaEntero" type="number" value="2541" step="1000" min="0" placeholder="Ej: 2541">
         <input id="precioOfertaCentavos" type="number" value="50" step="1" min="0" max="99" placeholder="00" aria-label="Centavos del precio final">
       </div>
     </div>
+    </div>
+    <div id="featuredDetailsFields" hidden>
+      <label class="field-spacer" for="featuredTaxPrice">Precio sin impuestos nacionales (opcional)</label>
+      <input id="featuredTaxPrice" type="text" placeholder="Ej.: $ 2.247,93" maxlength="24" autocomplete="off">
+      <label class="field-spacer" for="featuredUnitPrice">Precio por unidad de medida (opcional)</label>
+      <input id="featuredUnitPrice" type="text" placeholder="Ej.: Precio x 1000 g: $ …" maxlength="100" autocomplete="off">
+      <label class="field-spacer" for="featuredTerms">Condiciones de la promoción (opcional)</label>
+      <textarea id="featuredTerms" rows="3" maxlength="400" placeholder="Ingresá las condiciones reales de la promoción"></textarea>
     </div>
     <div id="featuredHint" hidden class="featured-hint">Agregá o buscá la foto del producto. El cartel acomoda automáticamente la imagen y el texto.</div>
     <div id="descuentoInfo" class="descuento-info"><i class="fa-solid fa-tag" aria-hidden="true"></i> Selecciona un fondo para ver el descuento</div>
@@ -439,7 +447,7 @@ natural 170 g</textarea>
 </dialog>
 
 <script src="promotion-picker.js?v=20261230"></script>
-<script src="featured-poster.js?v=1"></script>
+<script src="featured-poster.js?v=2"></script>
 <script src="carrefour360.js?v=20261027-images"></script>
 <script src="carrefour-images-ui.js?v=20261027"></script>
 <script src="carrefour-onboarding.js?v=20261027-install-ready"></script>
@@ -609,6 +617,7 @@ natural 170 g</textarea>
       color: "#000000"
     };
 
+    let featuredDetails = { offerSet: false, taxPrice: '', unitPrice: '', terms: '' };
     let productoEan = '';
     let vigenciaObj = {
       desde: '',
@@ -1347,7 +1356,9 @@ natural 170 g</textarea>
       const infoDiv = document.getElementById('descuentoInfo');
       if (!infoDiv) return;
       if (tipoFondo === 'destacado') {
-        infoDiv.textContent = 'Precio individual, sin descuento automático.';
+        const percent = window.A4FeaturedPoster.discountPercent(precioNormalObj, precioOfertaObj);
+        const valid = window.A4FeaturedPoster.moneyCents(precioOfertaObj.entero,precioOfertaObj.centavos) <= window.A4FeaturedPoster.moneyCents(precioNormalObj.entero,precioNormalObj.centavos);
+        infoDiv.textContent = !featuredDetails.offerSet ? 'Ingresá el precio de oferta para calcular el descuento.' : !valid ? 'Revisá el precio de oferta: es mayor al normal.' : percent > 0 ? `${percent}% de descuento` : 'Sin descuento aplicado';
         infoDiv.style.background = '#223551'; infoDiv.style.color = '#e9f1ff'; return;
       }
       if (tipoFondo === 'consumo') {
@@ -2170,8 +2181,8 @@ natural 170 g</textarea>
       mainCtx.clearRect(0, 0, CANVAS_W, CANVAS_H);
 
       if (isFeaturedMode()) {
-        window.A4FeaturedPoster.draw(mainCtx, {title:tituloObj.text,product:productoObj.text,entero:precioNormalObj.entero,centavos:precioNormalObj.centavos,image:imagenObj?.img,sourceRect:getCurrentImageSourceRect()});
-        drawValidityAndEan(mainCtx, productoEan, vigenciaObj, {dateX:42,dateY:1152,dateSize:19,barcodeX:682,barcodeY:1127,barcodeW:175,barcodeH:42});
+        window.A4FeaturedPoster.draw(mainCtx, {title:tituloObj.text,product:productoObj.text,entero:precioNormalObj.entero,centavos:precioNormalObj.centavos,offer:precioOfertaObj,details:featuredDetails,validity:vigenciaObj,image:imagenObj?.img,sourceRect:getCurrentImageSourceRect()});
+        drawEanBarcode(mainCtx, productoEan, 682, 1150, 175, 30);
         return;
       }
       if (isConsumoMode()) {
@@ -2805,8 +2816,10 @@ natural 170 g</textarea>
       const consumoMode = isConsumoMode();
       const featuredMode = isFeaturedMode();
       document.body?.classList.toggle('featured-mode', featuredMode);
-      const priceLabel = document.getElementById('regularPriceLabel'); if (priceLabel) priceLabel.textContent = featuredMode ? 'Precio del cartel' : 'Precio normal';
-      const offerGroup = document.getElementById('discountedPriceGroup'); if (offerGroup) offerGroup.style.display = featuredMode ? 'none' : '';
+      const priceLabel = document.getElementById('regularPriceLabel'); if (priceLabel) priceLabel.textContent = 'Precio normal';
+      const offerGroup = document.getElementById('discountedPriceGroup'); if (offerGroup) offerGroup.style.display = '';
+      const offerLabel = document.getElementById('offerPriceLabel'); if (offerLabel) offerLabel.textContent = featuredMode ? 'Precio de oferta' : 'Precio final';
+      const detailsFields = document.getElementById('featuredDetailsFields'); if (detailsFields) detailsFields.hidden = !featuredMode;
       const hint = document.getElementById('featuredHint'); if (hint) hint.hidden = !featuredMode;
       ['tituloCard', 'productoCard', 'preciosCard', 'personalizarCard'].forEach((id) => {
         const el = document.getElementById(id);
@@ -2955,6 +2968,11 @@ natural 170 g</textarea>
         let ofertaCentavos = normalizePriceCents(document.getElementById("precioOfertaCentavos").value);
         precioOfertaObj.entero = ofertaEntero;
         precioOfertaObj.centavos = ofertaCentavos;
+      }
+      if (isFeaturedMode()) {
+        featuredDetails = window.A4FeaturedPoster.normalizeDetails({ ...featuredDetails, taxPrice: document.getElementById('featuredTaxPrice').value, unitPrice: document.getElementById('featuredUnitPrice').value, terms: document.getElementById('featuredTerms').value });
+        if (!featuredDetails.offerSet) { precioOfertaObj.entero=precioNormalObj.entero; precioOfertaObj.centavos=precioNormalObj.centavos; }
+        actualizarInfoDescuento(fondoActual);
       }
       precioOfertaObj.color = document.getElementById("precioOfertaColor").value;
       document.getElementById("precioOfertaEntero").value = precioOfertaObj.entero;
@@ -3384,12 +3402,14 @@ natural 170 g</textarea>
           syncLayoutModePanels();
           updateView();
         } else if (esDestacado) {
+          if (!isFeaturedMode()) { featuredDetails=window.A4FeaturedPoster.normalizeDetails(null); precioOfertaObj.entero=precioNormalObj.entero; precioOfertaObj.centavos=precioNormalObj.centavos; }
           fondoActual = tipo; fondoPersonalizado = false;
           if (tituloObj.text.trim().toUpperCase() === 'HOY') tituloObj.text = 'PRECIO DESTACADO';
           if (aplicarATodas) {
             saveCurrentPageState();
             pages = pages.map((page,index)=>{
               const nextPage=normalizePageState(page,index);
+              if (nextPage.fondoActual !== 'destacado') { nextPage.featuredDetails=window.A4FeaturedPoster.normalizeDetails(null); nextPage.precioOfertaObj.entero=nextPage.precioNormalObj.entero; nextPage.precioOfertaObj.centavos=nextPage.precioNormalObj.centavos; }
               nextPage.fondoActual=tipo; nextPage.fondoPersonalizado=false;
               if (nextPage.tituloObj.text.trim().toUpperCase() === 'HOY') nextPage.tituloObj.text='PRECIO DESTACADO';
               return nextPage;
@@ -4154,8 +4174,10 @@ natural 170 g</textarea>
     document.getElementById("precioNormalEntero").addEventListener("input", updateFromUI);
     document.getElementById("precioNormalCentavos").addEventListener("input", updateFromUI);
     document.getElementById("precioNormalColor").addEventListener("input", updateFromUI);
-    document.getElementById("precioOfertaEntero").addEventListener("input", updateFromUI);
-    document.getElementById("precioOfertaCentavos").addEventListener("input", updateFromUI);
+    function updateFeaturedOffer() { if (isFeaturedMode()) { const entero = Number(document.getElementById('precioOfertaEntero').value); const centavos = Number(document.getElementById('precioOfertaCentavos').value); featuredDetails.offerSet = Number.isFinite(entero) && Number.isFinite(centavos) && entero * 100 + centavos > 0; } updateFromUI(); }
+    document.getElementById("precioOfertaEntero").addEventListener("input", updateFeaturedOffer);
+    document.getElementById("precioOfertaCentavos").addEventListener("input", updateFeaturedOffer);
+    ['featuredTaxPrice','featuredUnitPrice','featuredTerms'].forEach(id=>document.getElementById(id).addEventListener('input',updateFromUI));
     document.getElementById("precioOfertaColor").addEventListener("input", updateFromUI);
     document.getElementById("productoEan").addEventListener("input", () => {
       completeProductNameFromEan('productoEan', 'producto');
@@ -4583,6 +4605,7 @@ natural 170 g</textarea>
           desde: '',
           hasta: ''
         },
+        featuredDetails: { offerSet:false, taxPrice:'', unitPrice:'', terms:'' },
         fondoActual: inheritedFondo,
         fondoPersonalizado: ['consumo','destacado'].includes(inheritedFondo) ? false : inheritedPersonalizado,
         consumoItems: createDefaultConsumoItems(),
@@ -4610,6 +4633,7 @@ natural 170 g</textarea>
         currentTextEffect: normalizeTextEffectState(pageState && pageState.currentTextEffect ? pageState.currentTextEffect : base.currentTextEffect),
         productoEan: sanitizeEanValue(pageState && pageState.productoEan ? pageState.productoEan : ''),
         vigenciaObj: normalizeVigenciaObj(pageState && pageState.vigenciaObj ? pageState.vigenciaObj : base.vigenciaObj),
+        featuredDetails: window.A4FeaturedPoster.normalizeDetails(pageState?.featuredDetails),
         fondoActual: pageState && pageState.fondoActual ? pageState.fondoActual : null,
         fondoPersonalizado: pageState && ['consumo','destacado'].includes(pageState.fondoActual) ? false : !!(pageState && pageState.fondoPersonalizado),
         consumoItems: normalizeConsumoItems(pageState && pageState.consumoItems ? pageState.consumoItems : base.consumoItems),
@@ -4629,6 +4653,7 @@ natural 170 g</textarea>
         currentTextEffect: normalizeTextEffectState(currentTextEffect),
         productoEan: sanitizeEanValue(productoEan),
         vigenciaObj: normalizeVigenciaObj(vigenciaObj),
+        featuredDetails: window.A4FeaturedPoster.normalizeDetails(featuredDetails),
         fondoActual,
         fondoPersonalizado,
         consumoItems: normalizeConsumoItems(consumoItems),
@@ -4886,7 +4911,11 @@ natural 170 g</textarea>
       if (vigenciaHastaInput) vigenciaHastaInput.value = vigenciaObj.hasta || '';
       updateAllEanInputValidation();
       syncLayoutModePanels();
-      if (isFeaturedMode()) actualizarInfoDescuento(fondoActual);
+      if (isFeaturedMode()) {
+        if (!featuredDetails.offerSet) { precioOfertaObj.entero=precioNormalObj.entero;precioOfertaObj.centavos=precioNormalObj.centavos;syncPrecioOfertaInputs(); }
+        document.getElementById('featuredTaxPrice').value=featuredDetails.taxPrice;document.getElementById('featuredUnitPrice').value=featuredDetails.unitPrice;document.getElementById('featuredTerms').value=featuredDetails.terms;
+        actualizarInfoDescuento(fondoActual);
+      }
       renderPagesPanel();
     }
 
@@ -4908,6 +4937,7 @@ natural 170 g</textarea>
         productoEan: sanitizeEanValue(currentPage.productoEan),
         vigenciaObj: normalizeVigenciaObj(currentPage.vigenciaObj),
         currentTextEffect: cloneData(currentPage.currentTextEffect),
+        featuredDetails: window.A4FeaturedPoster.normalizeDetails(currentPage.featuredDetails),
         fondoActual: currentPage.fondoActual,
         fondoPersonalizado: currentPage.fondoPersonalizado,
         imagenObj: currentPage.imagenObj ? cloneData(currentPage.imagenObj) : null
@@ -5510,6 +5540,7 @@ natural 170 g</textarea>
         titulo: { shadow: false, outline: false },
         producto: { shadow: false, outline: false }
       });
+      featuredDetails = window.A4FeaturedPoster.normalizeDetails(pageState.featuredDetails);
       fondoActual = pageState.fondoActual || null;
       fondoPersonalizado = !!pageState.fondoPersonalizado;
       constrainPrimaryLayoutObjects();
