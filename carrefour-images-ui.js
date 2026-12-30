@@ -1,10 +1,52 @@
 (function (root) {
   'use strict';
 
+  function mobileClient(win) {
+    let current;
+    function cancelPending() { current?.abort(); }
+    async function image(ean) {
+      if (typeof ean!=='string' || !/^\d{4,14}$/.test(ean)) throw new Error('Revisá el código de barras.');
+      cancelPending();
+      const controller = new AbortController();
+      current = controller;
+      const timeout = setTimeout(()=>controller.abort(), 20000);
+      try {
+        const response = await win.fetch('https://a4studio-fotos.friasclaudio96.workers.dev/foto/'+ean, {
+          credentials:'omit', redirect:'error', referrerPolicy:'no-referrer', signal:controller.signal
+        });
+        if (response.status === 404) throw new Error('NOT_FOUND');
+        if (!response.ok || !response.headers.get('content-type')?.startsWith('application/json')) throw new Error();
+        return win.A4Carrefour360.validateImage(await response.json(), ean);
+      } catch(e) {
+        if(e.message==='NOT_FOUND') throw new Error('No hay foto para ese código. Revisalo o tocá Agregar para elegir una de tu galería.');
+        throw new Error('No se pudo traer la foto. Volvé a intentar o tocá Agregar para elegir una de tu galería.');
+      } finally {
+        clearTimeout(timeout);
+        if(current===controller) current=null;
+      }
+    }
+    return {image,cancelPending,destroy:cancelPending};
+  }
+
+  function automaticClient(win) {
+    const phone=mobileClient(win);
+    let desktop;
+    function cancelPending(){phone.cancelPending();desktop?.cancelPending();}
+    return {
+      cancelPending,
+      image(ean){
+        if(win.document.body.matches('.phone-manual, .mobile-ui')) return phone.image(ean);
+        desktop ||= win.A4Carrefour360.createClient();
+        return desktop.image(ean);
+      },
+      destroy(){phone.destroy();desktop?.destroy();}
+    };
+  }
+
   function start(options) {
     const window = options.targetWindow || root;
     const document = window.document;
-    const client = options.client || window.A4Carrefour360.createClient();
+    const client = options.client || automaticClient(window);
     const search = document.getElementById('carrefourImageSearch');
     const preview = document.getElementById('carrefourImagePreview');
     const image = document.getElementById('carrefourImagePhoto');
@@ -55,10 +97,18 @@
         source.href = result.productUrl;
         preview.hidden = false;
         use.disabled = false;
+        if (document.body?.classList.contains('mobile-ui')) {
+          const reveal = () => {
+            if (!destroyed && request === generation && !preview.hidden && document.body.classList.contains('mobile-image-open'))
+              use.scrollIntoView({block:'nearest'});
+          };
+          image.decode?.().then(reveal,()=>{});
+          reveal();
+        }
         status.textContent = 'Revisá que sea el producto correcto. Tu cartel conserva su imagen hasta que elijas usar esta foto.';
       } catch (error) {
         if (destroyed || request !== generation || error?.code === 'CANCELLED') return;
-        status.textContent = error?.message || 'No pudimos buscar la foto. Podés agregar una imagen desde tu computadora.';
+        status.textContent = error?.message || 'No pudimos buscar la foto. Podés agregar una imagen desde tu dispositivo.';
       } finally {
         if (!destroyed && request === generation) search.disabled = false;
       }
@@ -96,7 +146,7 @@
 
     function failedPreview() {
       clearPreview();
-      status.textContent = 'No se pudo mostrar la foto. Podés volver a buscar o agregar una imagen desde tu computadora.';
+      status.textContent = 'No se pudo mostrar la foto. Podés volver a buscar o agregar una imagen desde tu dispositivo.';
     }
 
     search.addEventListener('click', find);

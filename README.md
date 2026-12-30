@@ -94,7 +94,7 @@ página no puede activar una extensión en una pestaña anterior a su instalaci�
 Si actualizás una versión anterior, guardá tu trabajo y recargá A4 Studio y
 Pricing una vez. La activación automática se limita a instalaciones nuevas.
 
-Para buscar fotos necesitás el conector **1.0.4 o posterior**. En un cartel normal,
+En celulares, la búsqueda usa el servicio a4studio-fotos sin extensión. Solo se envía el código de barras, no el número de tienda ni datos de la cuenta. En la vista de escritorio se usa el conector **1.0.4 o posterior**. En un cartel normal o destacado,
 ingresá el código de barras y, en el panel **Imagen**, tocá **Buscar imagen en
 Carrefour**. Se consulta el catálogo público de carrefour.com.ar y se muestra
 una vista previa del producto cuyo código coincida exactamente. Elegí **Usar esta
