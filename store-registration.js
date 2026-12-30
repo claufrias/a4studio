@@ -64,10 +64,9 @@
     dialog.innerHTML = `
       <form class="a4-store-form">
         <h2 id="a4StoreTitle">¿De qué tienda sos?</h2>
-        <p>Ingresá el número de tienda desde donde usás A4 Studio. Te lo pedimos una sola vez en este navegador.</p>
+        <p>Ingresá el número de tienda desde donde usás A4 Studio. Lo registramos una sola vez por navegador.</p>
         <label for="a4StoreNumber">Número de tienda</label>
         <input id="a4StoreNumber" type="text" inputmode="numeric" autocomplete="off" maxlength="5" required placeholder="Ej.: 6042" autofocus>
-        <p class="a4-store-note">Guardamos solo el número de tienda en un registro privado de A4 Studio, sin tu nombre ni datos de tu cuenta.</p>
         <p id="a4StoreError" role="status" aria-live="polite"></p>
         <button type="submit">Guardar y continuar</button>
         <button type="button" class="a4-store-skip">Ahora no</button>
@@ -81,7 +80,6 @@
       .a4-store-registration label { display:block; font-size:13px; font-weight:600; margin-bottom:8px; color:#e8edf6; }
       .a4-store-registration input { display:block; box-sizing:border-box; width:100%; border-radius:10px; background:#091323; border:1px solid #506683; color:#fff; padding:12px; font-size:18px; margin:0 0 13px; }
       .a4-store-registration input:focus-visible,.a4-store-registration button:focus-visible { outline:2px solid #8ac9ff; outline-offset:2px; }
-      .a4-store-registration .a4-store-note { font-size:12px; }
       .a4-store-registration #a4StoreError:empty { display:none; }
       .a4-store-registration #a4StoreError { font-size:13px; color:#ffb9b4; }
       .a4-store-registration button { width:100%; padding:11px; border-radius:10px; background:#287cc6; color:#fff; border:0; cursor:pointer; font-size:14px; font-weight:700; }

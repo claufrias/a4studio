@@ -52,7 +52,7 @@ test('la configuración local sin endpoint no bloquea el editor',()=>{
 });
 test('la integración espera el registro antes del selector de promociones',()=>{
   const html=fs.readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8');
-  assert.match(html, /<script src="store-registration\.js\?v=1"><\/script>/);
+  assert.match(html, /<script src="store-registration\.js\?v=2"><\/script>/);
   assert.match(html, /A4StoreRegistration\.start\(\{\s*endpoint: window\.A4_STORE_REGISTRY_ENDPOINT,\s*onReady: \(\) => \{\s*if \(!fondoActual\) abrirModalFondo/);
 });
 test('Worker acepta solo POST autorizado por origen, deduplica y no expone lectura', async()=>{
