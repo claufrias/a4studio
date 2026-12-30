@@ -35,8 +35,8 @@
   const closers = new Set();
   let nextId = 0;
 
-  function closeAll() {
-    closers.forEach((close) => close());
+  function closeAll(layoutChange = false) {
+    closers.forEach((close) => close(layoutChange === true));
   }
 
   function bindNameInput(input, onSelect) {
@@ -62,7 +62,15 @@
     let matches = [];
     let activeIndex = -1;
 
-    function close() {
+    const panel = input.closest('#panel');
+    const inline = () => panel && doc.body.classList.contains('mobile-ui');
+    input.setAttribute('autocorrect','off');
+    input.spellcheck = false;
+    let touch;
+    function close(layoutChange = false) {
+      // Keyboard animations and panel scrolling must not remove an option mid-tap.
+      if (layoutChange === true && inline() && popup.parentNode === input.parentNode) return;
+      touch = null;
       popup.hidden = true;
       activeIndex = -1;
       input.setAttribute('aria-expanded', 'false');
@@ -75,7 +83,10 @@
       input.value = product.descripcion;
       close();
       onSelect(product);
-      input.setSelectionRange(input.value.length, input.value.length);
+      if (inline()) {
+        input.blur();
+        panel.scrollTop = 0;
+      } else input.setSelectionRange(input.value.length, input.value.length);
     }
 
     function refresh() {
@@ -85,7 +96,7 @@
       matches = catalog.search(input.value);
       list.replaceChildren();
       status.textContent = matches.length
-        ? `${matches.length} sugerencias · Usá ↑ ↓ y Enter para elegir`
+        ? (inline() ? 'Tocá el producto y verificá el código' : `${matches.length} sugerencias · Usá ↑ ↓ y Enter para elegir`)
         : 'Sin coincidencias. Podés escribir un nombre libre.';
       matches.forEach((product, index) => {
         const option = doc.createElement('div');
@@ -98,9 +109,49 @@
         const ean = doc.createElement('small');
         ean.textContent = product.ean;
         option.append(name, ean);
-        option.addEventListener('click', () => choose(index));
+        option.addEventListener('click', () => {
+          if (!popup.hidden && matches[index] === product) choose(index);
+        });
+        option.addEventListener('touchstart', event => {
+          if (!inline() || event.touches.length !== 1) { touch=null; return; }
+          const t=event.touches[0];
+          touch={id:t.identifier,x:t.clientX,y:t.clientY,index,top:popup.scrollTop,panelTop:panel.scrollTop};
+        }, {passive:true});
+        option.addEventListener('touchmove', event => {
+          if (!touch) return;
+          const t=event.touches[0];
+          if (event.touches.length!==1 || Math.hypot(t.clientX-touch.x,t.clientY-touch.y)>10) touch=null;
+        }, {passive:true});
+        option.addEventListener('touchcancel', () => { touch=null; });
+        option.addEventListener('touchend', event => {
+          if (!inline()) return;
+          const start=touch, t=event.changedTouches[0];
+          touch=null;
+          if (event.cancelable) event.preventDefault();
+          if (!start || !t || start.index!==index || start.id!==t.identifier || popup.hidden
+            || matches[index]!==product || event.touches.length || start.top!==popup.scrollTop
+            || start.panelTop!==panel.scrollTop || Math.hypot(t.clientX-start.x,t.clientY-start.y)>10) return;
+          choose(index);
+        }, {passive:false});
         list.appendChild(option);
       });
+      if (inline()) {
+        input.after(popup);
+        popup.removeAttribute('style');
+        popup.classList.add('phone-results');
+        popup.hidden=false;
+        popup.scrollTop=0;
+        input.setAttribute('aria-expanded','true');
+        requestAnimationFrame(()=>{
+          if (popup.hidden || !inline()) return;
+          const top=panel.getBoundingClientRect().top+(doc.body.classList.contains('phone-keyboard')?58:112);
+          const delta=input.getBoundingClientRect().top-top;
+          if (delta>0 || delta<-6) panel.scrollTop+=delta;
+        });
+        return;
+      }
+      if (popup.parentNode!==doc.body) doc.body.appendChild(popup);
+      popup.classList.remove('phone-results');
       const rect = input.getBoundingClientRect();
       const viewport = root.visualViewport;
       const viewportTop = viewport ? viewport.offsetTop : 0;
@@ -156,7 +207,8 @@
     input.addEventListener('input', onInput);
     input.addEventListener('compositionend', refresh);
     input.addEventListener('keydown', onKeyDown, true);
-    input.addEventListener('blur', close);
+    function onBlur() { if (!touch) close(); }
+    input.addEventListener('blur', onBlur);
     closers.add(close);
     return {
       close,
@@ -166,21 +218,21 @@
         input.removeEventListener('input', onInput);
         input.removeEventListener('compositionend', refresh);
         input.removeEventListener('keydown', onKeyDown, true);
-        input.removeEventListener('blur', close);
+        input.removeEventListener('blur', onBlur);
         popup.remove();
       }
     };
   }
 
   if (root.document) {
-    root.addEventListener('resize', closeAll);
+    root.addEventListener('resize', () => closeAll(true));
     root.document.addEventListener('scroll', (event) => {
-      if (!event.target.closest || !event.target.closest('.product-suggestions')) closeAll();
+      if (!event.target.closest || !event.target.closest('.product-suggestions')) closeAll(true);
     }, true);
     root.document.addEventListener('pointerdown', (event) => {
       if (!event.target.closest('.product-suggestions') && event.target.getAttribute('aria-autocomplete') !== 'list') closeAll();
     });
-    if (root.visualViewport) root.visualViewport.addEventListener('resize', closeAll);
+    if (root.visualViewport) root.visualViewport.addEventListener('resize', () => closeAll(true));
   }
 
   root.A4ProductSearch = { catalog, createCatalog, bindNameInput, closeAll };

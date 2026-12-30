@@ -77,3 +77,15 @@ body.phone-manual #panel .manual-note {display:block!important;font-size:13px;co
 @media print {
  html body.mobile-ui.mobile-sheet-open > :is(#header,#pagesPanel,#imageSearchPanel,#panel) {display:none!important}
 }
+@media screen and (max-width:900px){
+ body.mobile-ui #panel .phone-results {
+   position:relative;inset:auto;z-index:1;width:100%;margin:6px 0;box-sizing:border-box;
+   max-height: min(340px,45dvh);border:1px solid #b9d0f7;box-shadow:none;
+   -webkit-overflow-scrolling:touch;overflow-anchor:none;
+ }
+ body.mobile-ui.phone-keyboard #panel .phone-results {max-height:max(125px,calc(var(--phone-height) - 150px))}
+ body.mobile-ui #panel .phone-results .product-suggestion {min-height:52px;line-height:1.3;font-size:14px;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+ body.mobile-ui #panel .phone-results .product-suggestion + .product-suggestion {border-top:1px solid #e5eaf2}
+ body.mobile-ui #panel .phone-results .product-suggestion small {font-size:13px;color:#2b5299}
+ body.mobile-ui #panel .phone-results .product-suggestion:active {background:#e3eeff}
+}
