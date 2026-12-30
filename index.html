@@ -432,6 +432,8 @@ natural 170 g</textarea>
 <script src="carrefour360.js?v=20261027-images"></script>
 <script src="carrefour-images-ui.js?v=20261027"></script>
 <script src="carrefour-onboarding.js?v=20261027-install-ready"></script>
+<script src="store-registration.js?v=1"></script>
+<script>window.A4_STORE_REGISTRY_ENDPOINT = "https://a4studio-tiendas.friasclaudio96.workers.dev/registrar";</script>
 <script>
   (function(){
     const productSearch = window.A4ProductSearch;
@@ -3396,8 +3398,13 @@ natural 170 g</textarea>
       if (!isFirstLoad) return;
       isFirstLoad = false;
       setTimeout(() => {
-        if (!fondoActual) abrirModalFondo({ showApplyAll: false, required: true });
-        window.A4CarrefourOnboarding.start();
+        window.A4StoreRegistration.start({
+          endpoint: window.A4_STORE_REGISTRY_ENDPOINT,
+          onReady: () => {
+            if (!fondoActual) abrirModalFondo({ showApplyAll: false, required: true });
+            window.A4CarrefourOnboarding.start();
+          }
+        });
       }, 280);
     }
 
