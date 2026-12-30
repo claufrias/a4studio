@@ -28,3 +28,13 @@ test('opción integrada con precio normal de Carrefour360, foto y guardado por p
 test('descuento calculado desde precios exactos y nunca exagerado',()=>{assert.equal(renderer.discountPercent({entero:2720,centavos:0},{entero:1765,centavos:0}),35);assert.equal(renderer.discountPercent({entero:100,centavos:0},{entero:65,centavos:50}),34);assert.equal(renderer.discountPercent({entero:100,centavos:0},{entero:120,centavos:0}),0);});
 test('vigencia visible y fecha nunca inventada',()=>{const v=renderer.validityLabel({desde:'2026-12-18',hasta:'2027-01-07'},'OFERTA');assert.match(v,/18 de diciembre de 2026/);assert.match(v,/7 de enero de 2027/);assert.equal(renderer.validityLabel({},'OFERTA'),'OFERTA');});
 test('la plantilla distingue precio normal de oferta y no inventa impuestos ni condiciones',()=>{const texts=[];const ctx={save(){},restore(){},fillRect(){},strokeRect(){},beginPath(){},arc(){},fill(){},rect(){},clip(){},drawImage(){},fillText(...args){texts.push(args[0])},measureText(t){return{width:t.length*parseInt(this.font.match(/(\d+)px/)[1])*0.55}}};renderer.draw(ctx,{title:'OFERTA',product:'Producto',entero:2720,centavos:0,offer:{entero:1765,centavos:0},details:{offerSet:true}});assert.ok(texts.includes('35%'));assert.ok(texts.some(t=>t.includes('$2.720')));assert.ok(texts.includes('$1.765'));assert.ok(!texts.some(t=>t.includes('IMPUESTOS')));});
+test('IVA por producto: ida y vuelta en centavos sin modificar la oferta',()=>{
+ assert.equal(renderer.netText({entero:2720,centavos:0},'21'),'$2.247,93');
+ assert.equal(renderer.taxCents(renderer.parseAmount('$ 2.247,93'),'21',true),272000);
+ assert.equal(renderer.taxCents(11050,'10.5'),10000);
+ assert.equal(renderer.taxCents(100,'0'),100);
+ assert.equal(renderer.taxCents(100,''),null);
+ assert.equal(renderer.parseAmount('2247.93'),224793);
+ assert.equal(renderer.parseAmount('12,3,4'),null);
+ assert.equal(renderer.normalizeDetails({taxRate:'21'}).taxRate,'21');
+});

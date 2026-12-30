@@ -149,8 +149,15 @@ natural 170 g</textarea>
     </div>
     </div>
     <div id="featuredDetailsFields" hidden>
+      <label class="field-spacer" for="featuredTaxRate">IVA del producto</label>
+      <select id="featuredTaxRate" style="width:100%">
+        <option value="">Manual / otros impuestos</option>
+        <option value="21">21 %</option><option value="10.5">10,5 %</option>
+        <option value="0">0 %</option><option value="27">27 %</option>
+      </select>
+      <small>Si solo corresponde IVA, elegí la tasa y editá cualquiera de los dos precios normales. La oferta va aparte.</small>
       <label class="field-spacer" for="featuredTaxPrice">Precio sin impuestos nacionales (opcional)</label>
-      <input id="featuredTaxPrice" type="text" placeholder="Ej.: $ 2.247,93" maxlength="24" autocomplete="off">
+      <input id="featuredTaxPrice" type="text" inputmode="decimal" placeholder="Ej.: $ 2.247,93" maxlength="24" autocomplete="off">
       <label class="field-spacer" for="featuredUnitPrice">Precio por unidad de medida (opcional)</label>
       <input id="featuredUnitPrice" type="text" placeholder="Ej.: Precio x 1000 g: $ …" maxlength="100" autocomplete="off">
       <label class="field-spacer" for="featuredTerms">Condiciones de la promoción (opcional)</label>
@@ -449,7 +456,7 @@ natural 170 g</textarea>
 </dialog>
 
 <script src="promotion-picker.js?v=20261230"></script>
-<script src="featured-poster.js?v=2"></script>
+<script src="featured-poster.js?v=3"></script>
 <script src="carrefour360.js?v=20261027-images"></script>
 <script src="carrefour-images-ui.js?v=20261230-fotos"></script>
 <script src="carrefour-onboarding.js?v=20261027-install-ready"></script>
@@ -2819,7 +2826,7 @@ natural 170 g</textarea>
       const consumoMode = isConsumoMode();
       const featuredMode = isFeaturedMode();
       document.body?.classList.toggle('featured-mode', featuredMode);
-      const priceLabel = document.getElementById('regularPriceLabel'); if (priceLabel) priceLabel.textContent = 'Precio normal';
+      const priceLabel = document.getElementById('regularPriceLabel'); if (priceLabel) priceLabel.textContent = featuredMode ? 'Precio normal con impuestos' : 'Precio normal';
       const offerGroup = document.getElementById('discountedPriceGroup'); if (offerGroup) offerGroup.style.display = '';
       const offerLabel = document.getElementById('offerPriceLabel'); if (offerLabel) offerLabel.textContent = featuredMode ? 'Precio de oferta' : 'Precio final';
       const detailsFields = document.getElementById('featuredDetailsFields'); if (detailsFields) detailsFields.hidden = !featuredMode;
@@ -2951,7 +2958,12 @@ natural 170 g</textarea>
       productoObj.fontFamily = document.getElementById("productoFont").value;
       productoObj.fontSize = readNumericSelectValue("productoSize", productoObj.fontSize);
       productoObj.color = document.getElementById("productoColor").value;
-      productoEan = sanitizeEanValue(document.getElementById("productoEan")?.value || '');
+      const nextEan = sanitizeEanValue(document.getElementById("productoEan")?.value || '');
+      if(isFeaturedMode() && productoEan && nextEan!==productoEan) {
+        document.getElementById('featuredTaxRate').value='';
+        document.getElementById('featuredTaxPrice').value='';
+      }
+      productoEan = nextEan;
       updateEanInputValidation(document.getElementById("productoEan"));
       vigenciaObj = normalizeVigenciaObj({
         desde: document.getElementById('vigenciaDesde')?.value || '',
@@ -2976,7 +2988,11 @@ natural 170 g</textarea>
         precioOfertaObj.centavos = ofertaCentavos;
       }
       if (isFeaturedMode()) {
-        featuredDetails = window.A4FeaturedPoster.normalizeDetails({ ...featuredDetails, taxPrice: document.getElementById('featuredTaxPrice').value, unitPrice: document.getElementById('featuredUnitPrice').value, terms: document.getElementById('featuredTerms').value });
+        const rateField=document.getElementById('featuredTaxRate');
+        const netField=document.getElementById('featuredTaxPrice');
+        if (rateField.value && document.activeElement!==netField)
+          netField.value=window.A4FeaturedPoster.netText(precioNormalObj,rateField.value);
+        featuredDetails = window.A4FeaturedPoster.normalizeDetails({ ...featuredDetails, taxRate:rateField.value, taxPrice: document.getElementById('featuredTaxPrice').value, unitPrice: document.getElementById('featuredUnitPrice').value, terms: document.getElementById('featuredTerms').value });
         if (!featuredDetails.offerSet) { precioOfertaObj.entero=precioNormalObj.entero; precioOfertaObj.centavos=precioNormalObj.centavos; }
         actualizarInfoDescuento(fondoActual);
       }
@@ -4218,13 +4234,39 @@ natural 170 g</textarea>
     function updateFeaturedOffer() { if (isFeaturedMode()) { const entero = Number(document.getElementById('precioOfertaEntero').value); const centavos = Number(document.getElementById('precioOfertaCentavos').value); featuredDetails.offerSet = Number.isFinite(entero) && Number.isFinite(centavos) && entero * 100 + centavos > 0; } updateFromUI(); }
     document.getElementById("precioOfertaEntero").addEventListener("input", updateFeaturedOffer);
     document.getElementById("precioOfertaCentavos").addEventListener("input", updateFeaturedOffer);
-    ['featuredTaxPrice','featuredUnitPrice','featuredTerms'].forEach(id=>document.getElementById(id).addEventListener('input',updateFromUI));
+    const taxInput=document.getElementById('featuredTaxPrice');
+    const taxRate=document.getElementById('featuredTaxRate');
+    taxRate.addEventListener('change',()=>{
+      if(!taxRate.value)taxInput.value='';
+      updateFromUI();
+    });
+    taxInput.addEventListener('input',()=>{
+      if(!isFeaturedMode())return;
+      if(taxRate.value){
+        const helper=window.A4FeaturedPoster;
+        const total=helper.taxCents(helper.parseAmount(taxInput.value),taxRate.value,true);
+        if(total===null){taxInput.setAttribute('aria-invalid','true');return;}
+        taxInput.removeAttribute('aria-invalid');
+        document.getElementById('precioNormalEntero').value=String(Math.floor(total/100));
+        document.getElementById('precioNormalCentavos').value=String(total%100).padStart(2,'0');
+      }
+      updateFromUI();
+    });
+    taxInput.addEventListener('blur',()=>{
+      if(isFeaturedMode() && taxRate.value){
+        taxInput.removeAttribute('aria-invalid');
+        taxInput.value=window.A4FeaturedPoster.netText(precioNormalObj,taxRate.value);
+        featuredDetails.taxPrice=taxInput.value;
+      }
+    });
+    ['featuredUnitPrice','featuredTerms'].forEach(id=>document.getElementById(id).addEventListener('input',updateFromUI));
     document.getElementById("precioOfertaColor").addEventListener("input", updateFromUI);
     document.getElementById("productoEan").addEventListener("input", () => {
       completeProductNameFromEan('productoEan', 'producto');
       updateFromUI();
       scheduleCarrefourLookup();
     });
+    for (const id of ['vigenciaDesde','vigenciaHasta']) document.getElementById(id).addEventListener('change',updateFromUI);
     document.getElementById("vigenciaDesde").addEventListener("input", updateFromUI);
     document.getElementById("vigenciaHasta").addEventListener("input", updateFromUI);
     document.getElementById("consumoNombre").addEventListener("input", updateConsumoFromUI);
@@ -4954,7 +4996,8 @@ natural 170 g</textarea>
       syncLayoutModePanels();
       if (isFeaturedMode()) {
         if (!featuredDetails.offerSet) { precioOfertaObj.entero=precioNormalObj.entero;precioOfertaObj.centavos=precioNormalObj.centavos;syncPrecioOfertaInputs(); }
-        document.getElementById('featuredTaxPrice').value=featuredDetails.taxPrice;document.getElementById('featuredUnitPrice').value=featuredDetails.unitPrice;document.getElementById('featuredTerms').value=featuredDetails.terms;
+        document.getElementById('featuredTaxRate').value=featuredDetails.taxRate || '';
+        document.getElementById('featuredTaxPrice').value=featuredDetails.taxRate ? window.A4FeaturedPoster.netText(precioNormalObj,featuredDetails.taxRate) : featuredDetails.taxPrice;document.getElementById('featuredUnitPrice').value=featuredDetails.unitPrice;document.getElementById('featuredTerms').value=featuredDetails.terms;
         actualizarInfoDescuento(fondoActual);
       }
       renderPagesPanel();
