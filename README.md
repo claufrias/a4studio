@@ -131,3 +131,7 @@ Para verificar el catálogo y las búsquedas:
 ```sh
 node --test tests/*.test.cjs
 ```
+
+## Producto destacado
+
+Desde el selector de carteles elegí **Producto destacado** para imprimir un solo producto con un encabezado, descripción, foto centrada y precio de venta grande. El precio puede ingresarse manualmente o completarse con el PVP de Carrefour360; no se aplica un descuento automático ni se muestra un segundo precio. El título es editable desde Personalizar cartel. La imagen se ajusta al espacio conservando proporciones. Podés agregar/pegar una foto o buscarla por EAN usando el conector existente. La plantilla se conserva al guardar JSON y se admite en proyectos de varias páginas.

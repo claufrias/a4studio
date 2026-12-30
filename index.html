@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" referrerpolicy="no-referrer">
-<link rel="stylesheet" href="a4studio.css?v=20261030-compact-picker">
+<link rel="stylesheet" href="a4studio.css?v=20261230-destacado">
 </head>
 <body data-a4-studio="true">
 
@@ -130,13 +130,14 @@ natural 170 g</textarea>
       <button class="sidebar-promotion-change btn-outline" type="button" onclick="abrirModalFondo()">Cambiar</button>
     </div>
     <div id="preciosCard">
-    <label for="precioNormalEntero">Precio normal</label>
+    <label id="regularPriceLabel" for="precioNormalEntero">Precio normal</label>
     <div class="precio-row">
       <div class="precio-input-group">
         <input id="precioNormalEntero" type="number" value="2990" step="1000" min="0" placeholder="Ej: 2990">
         <input id="precioNormalCentavos" type="number" value="00" step="1" min="0" max="99" placeholder="00" aria-label="Centavos del precio normal">
       </div>
     </div>
+    <div id="discountedPriceGroup">
     <label class="field-spacer" for="precioOfertaEntero">Precio final</label>
     <div class="precio-row">
       <div class="precio-input-group">
@@ -144,6 +145,8 @@ natural 170 g</textarea>
         <input id="precioOfertaCentavos" type="number" value="50" step="1" min="0" max="99" placeholder="00" aria-label="Centavos del precio final">
       </div>
     </div>
+    </div>
+    <div id="featuredHint" hidden class="featured-hint">Agregá o buscá la foto del producto. El cartel acomoda automáticamente la imagen y el texto.</div>
     <div id="descuentoInfo" class="descuento-info"><i class="fa-solid fa-tag" aria-hidden="true"></i> Selecciona un fondo para ver el descuento</div>
     </div>
     <div id="consumoPricesGroup" hidden>
@@ -213,7 +216,7 @@ natural 170 g</textarea>
 <div id="header" class="floating-panel floating-panel-left floating-panel-bottom">
   <div class="header-action-bar compact-action-buttons">
     <button class="header-combo-btn btn-with-icon" type="button" title="Nuevo proyecto" onclick="nuevoProyecto()"><i class="fa-solid fa-wand-magic-sparkles btn-icon" aria-hidden="true"></i><span>Nuevo</span></button>
-    <button class="header-combo-btn btn-with-icon" type="button" title="Seleccionar descuento" onclick="abrirModalFondo()"><i class="fa-solid fa-bullseye btn-icon" aria-hidden="true"></i><span>Descuento</span></button>
+    <button class="header-combo-btn btn-with-icon" type="button" title="Seleccionar formato de cartel" onclick="abrirModalFondo()"><i class="fa-solid fa-bullseye btn-icon" aria-hidden="true"></i><span>Cartel</span></button>
     <button class="header-combo-btn btn-with-icon" type="button" title="Imprimir" onclick="exportar()"><i class="fa-solid fa-print btn-icon" aria-hidden="true"></i><span>Imprimir</span></button>
     <button class="header-combo-btn btn-with-icon" type="button" title="Centrar vista" onclick="resetearVista()"><i class="fa-solid fa-crosshairs btn-icon" aria-hidden="true"></i><span>Centrar</span></button>
     <button class="header-combo-btn btn-with-icon" type="button" title="Guardar JSON" onclick="guardarDisenoEnArchivo()"><i class="fa-solid fa-floppy-disk btn-icon" aria-hidden="true"></i><span>Guardar</span></button>
@@ -350,6 +353,13 @@ natural 170 g</textarea>
             </button>
           </div>
         </section>
+        <section class="promotion-group promotion-featured-group" aria-labelledby="promotionFeaturedTitle">
+          <h4 class="promotion-group-title" id="promotionFeaturedTitle">Cartel individual</h4>
+          <button class="discount-option discount-option-destacado" type="button" data-fondo-option="destacado" aria-pressed="false">
+            <span class="discount-preview promotion-app-icon featured-option-icon" aria-hidden="true"><i class="fa-solid fa-tag"></i></span>
+            <span class="discount-option-label"><span class="discount-option-name"><span>Producto destacado</span><span class="promotion-current-badge" data-current-badge hidden>Actual</span></span><span class="discount-badge discount-badge-red">Foto y precio</span></span>
+          </button>
+        </section>
         <section class="promotion-group promotion-manual-group" aria-labelledby="promotionManualTitle">
           <h4 class="promotion-group-title" id="promotionManualTitle">Descuento por producto</h4>
           <button class="discount-option discount-option-consumo" type="button" data-fondo-option="consumo" aria-pressed="false">
@@ -428,7 +438,8 @@ natural 170 g</textarea>
   </div>
 </dialog>
 
-<script src="promotion-picker.js?v=20261028"></script>
+<script src="promotion-picker.js?v=20261230"></script>
+<script src="featured-poster.js?v=1"></script>
 <script src="carrefour360.js?v=20261027-images"></script>
 <script src="carrefour-images-ui.js?v=20261027"></script>
 <script src="carrefour-onboarding.js?v=20261027-install-ready"></script>
@@ -734,6 +745,9 @@ natural 170 g</textarea>
       const formatted = entero.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
       return centavos === '00' ? formatted : `${formatted},${centavos}`;
     }
+
+    function isFeaturedMode() { return fondoActual === "destacado"; }
+    function isFixedLayout() { return isConsumoMode() || isFeaturedMode(); }
 
     function isConsumoMode() {
       return fondoActual === 'consumo';
@@ -1306,6 +1320,8 @@ natural 170 g</textarea>
           return 'Cuenta Digital Carrefour Banco · 10%';
         case 'consumo':
           return 'Consumo inmediato';
+        case 'destacado':
+          return 'Producto destacado';
         default:
           return 'Fondo';
       }
@@ -1330,6 +1346,10 @@ natural 170 g</textarea>
       const porcentaje = calcularDescuentoPorFondo(tipoFondo);
       const infoDiv = document.getElementById('descuentoInfo');
       if (!infoDiv) return;
+      if (tipoFondo === 'destacado') {
+        infoDiv.textContent = 'Precio individual, sin descuento automático.';
+        infoDiv.style.background = '#223551'; infoDiv.style.color = '#e9f1ff'; return;
+      }
       if (tipoFondo === 'consumo') {
         const alcanceConsumo = options.allPages ? ' en todas las páginas' : '';
         infoDiv.innerHTML = `Fondo actual: ${getNombreFondo(tipoFondo)}${alcanceConsumo}`;
@@ -2149,6 +2169,11 @@ natural 170 g</textarea>
       mainCtx.setTransform(1, 0, 0, 1, 0, 0);
       mainCtx.clearRect(0, 0, CANVAS_W, CANVAS_H);
 
+      if (isFeaturedMode()) {
+        window.A4FeaturedPoster.draw(mainCtx, {title:tituloObj.text,product:productoObj.text,entero:precioNormalObj.entero,centavos:precioNormalObj.centavos,image:imagenObj?.img,sourceRect:getCurrentImageSourceRect()});
+        drawValidityAndEan(mainCtx, productoEan, vigenciaObj, {dateX:42,dateY:1152,dateSize:19,barcodeX:682,barcodeY:1127,barcodeW:175,barcodeH:42});
+        return;
+      }
       if (isConsumoMode()) {
         drawConsumoInmediatoLayout();
         return;
@@ -2778,6 +2803,11 @@ natural 170 g</textarea>
 
     function syncLayoutModePanels() {
       const consumoMode = isConsumoMode();
+      const featuredMode = isFeaturedMode();
+      document.body?.classList.toggle('featured-mode', featuredMode);
+      const priceLabel = document.getElementById('regularPriceLabel'); if (priceLabel) priceLabel.textContent = featuredMode ? 'Precio del cartel' : 'Precio normal';
+      const offerGroup = document.getElementById('discountedPriceGroup'); if (offerGroup) offerGroup.style.display = featuredMode ? 'none' : '';
+      const hint = document.getElementById('featuredHint'); if (hint) hint.hidden = !featuredMode;
       ['tituloCard', 'productoCard', 'preciosCard', 'personalizarCard'].forEach((id) => {
         const el = document.getElementById(id);
         if (el) el.style.display = consumoMode ? 'none' : '';
@@ -2804,7 +2834,7 @@ natural 170 g</textarea>
       if (consumoPrices) consumoPrices.hidden = !consumoMode;
       const promotion = document.getElementById('sidebarPromotion');
       if (promotion) promotion.textContent = fondoActual ? getNombreFondo(fondoActual) : 'Elegí una promoción';
-      if (consumoMode) {
+      if (consumoMode || featuredMode) {
         selected = null;
         dragging = false;
         resizing = false;
@@ -3011,7 +3041,7 @@ natural 170 g</textarea>
     }
     
     function mostrarHeaderTools(mostrar) {
-      if (isConsumoMode()) mostrar = false;
+      if (isFixedLayout()) mostrar = false;
       const tools = document.getElementById('headerTools');
       const info = document.getElementById('selectionInfo');
       const panel = document.getElementById('quickToolsPanel');
@@ -3320,7 +3350,8 @@ natural 170 g</textarea>
     window.seleccionarFondo = async function(tipo, options = {}) {
       const nombreArchivo = fondos[tipo];
       const esConsumo = tipo === 'consumo';
-      if (promotionApplying || (!nombreArchivo && !esConsumo)) return false;
+      const esDestacado = tipo === 'destacado';
+      if (promotionApplying || (!nombreArchivo && !esConsumo && !esDestacado)) return false;
       if (isRestoringState || historyTransitionInProgress || activeEditor || cropMode) {
         throw new Error('Terminá de editar o recortar el cartel antes de cambiar la promoción.');
       }
@@ -3328,7 +3359,7 @@ natural 170 g</textarea>
       const aplicarATodas = !!(projectSetupComplete && options.allPages);
       try {
         const before = JSON.stringify(serializeState());
-        const loadedBackground = esConsumo ? null : await loadPromotionBackground(nombreArchivo);
+        const loadedBackground = esConsumo || esDestacado ? null : await loadPromotionBackground(nombreArchivo);
         if (isRestoringState || historyTransitionInProgress || activeEditor || cropMode
           || JSON.stringify(serializeState()) !== before) {
           throw new Error('El proyecto cambió mientras cargaba el fondo. Revisá la promoción y volvé a confirmar.');
@@ -3352,6 +3383,19 @@ natural 170 g</textarea>
           actualizarInfoDescuento(tipo, { allPages: aplicarATodas });
           syncLayoutModePanels();
           updateView();
+        } else if (esDestacado) {
+          fondoActual = tipo; fondoPersonalizado = false;
+          if (tituloObj.text.trim().toUpperCase() === 'HOY') tituloObj.text = 'PRECIO DESTACADO';
+          if (aplicarATodas) {
+            saveCurrentPageState();
+            pages = pages.map((page,index)=>{
+              const nextPage=normalizePageState(page,index);
+              nextPage.fondoActual=tipo; nextPage.fondoPersonalizado=false;
+              if (nextPage.tituloObj.text.trim().toUpperCase() === 'HOY') nextPage.tituloObj.text='PRECIO DESTACADO';
+              return nextPage;
+            });
+          }
+          syncUIFromObjects(); actualizarInfoDescuento(tipo,{allPages:aplicarATodas}); updateCropUI(); updateView();
         } else {
           fondoImg = loadedBackground;
           fondoPersonalizado = true;
@@ -3441,7 +3485,7 @@ natural 170 g</textarea>
     }
 
     function detectObject(worldX, worldY) {
-      if (isConsumoMode()) return null;
+      if (isFixedLayout()) return null;
       const hitPadding = getSelectionHitPadding();
       if (imagenObj && !cropMode) {
         if (isPointInBounds(worldX, worldY, { x: imagenObj.x, y: imagenObj.y, w: imagenObj.w, h: imagenObj.h }, hitPadding)) {
@@ -3737,7 +3781,7 @@ natural 170 g</textarea>
       }
       e.preventDefault();
       closeCanvasContextMenu();
-      if (isConsumoMode()) {
+      if (isConsumoMode() || (isFeaturedMode() && e.button !== 1)) {
         if (activeEditor && e.target !== activeEditor) activeEditor.blur();
         deseleccionarTodo();
         return;
@@ -3755,7 +3799,7 @@ natural 170 g</textarea>
         return;
       }
 
-      if (isConsumoMode()) {
+      if (isFixedLayout()) {
         deseleccionarTodo();
         return;
       }
@@ -4496,7 +4540,7 @@ natural 170 g</textarea>
         name: name || `Pagina ${pages.length + 1}`,
         tituloObj: {
           x: 150, y: 75,
-          text: 'HOY',
+          text: inheritedFondo === 'destacado' ? 'PRECIO DESTACADO' : 'HOY',
           width: 600,
           fontSize: 64,
           fontFamily: 'Arial Black',
@@ -4540,7 +4584,7 @@ natural 170 g</textarea>
           hasta: ''
         },
         fondoActual: inheritedFondo,
-        fondoPersonalizado: inheritedFondo === 'consumo' ? false : inheritedPersonalizado,
+        fondoPersonalizado: ['consumo','destacado'].includes(inheritedFondo) ? false : inheritedPersonalizado,
         consumoItems: createDefaultConsumoItems(),
         consumoActiveIndex: 0,
         imagenObj: null
@@ -4567,7 +4611,7 @@ natural 170 g</textarea>
         productoEan: sanitizeEanValue(pageState && pageState.productoEan ? pageState.productoEan : ''),
         vigenciaObj: normalizeVigenciaObj(pageState && pageState.vigenciaObj ? pageState.vigenciaObj : base.vigenciaObj),
         fondoActual: pageState && pageState.fondoActual ? pageState.fondoActual : null,
-        fondoPersonalizado: pageState && pageState.fondoActual === 'consumo' ? false : !!(pageState && pageState.fondoPersonalizado),
+        fondoPersonalizado: pageState && ['consumo','destacado'].includes(pageState.fondoActual) ? false : !!(pageState && pageState.fondoPersonalizado),
         consumoItems: normalizeConsumoItems(pageState && pageState.consumoItems ? pageState.consumoItems : base.consumoItems),
         consumoActiveIndex: Math.min(Math.max(Number(pageState && pageState.consumoActiveIndex) || 0, 0), CONSUMO_MAX_ITEMS - 1),
         imagenObj: pageState && pageState.imagenObj ? cloneData(pageState.imagenObj) : null
@@ -4842,6 +4886,7 @@ natural 170 g</textarea>
       if (vigenciaHastaInput) vigenciaHastaInput.value = vigenciaObj.hasta || '';
       updateAllEanInputValidation();
       syncLayoutModePanels();
+      if (isFeaturedMode()) actualizarInfoDescuento(fondoActual);
       renderPagesPanel();
     }
 
@@ -5144,8 +5189,8 @@ natural 170 g</textarea>
 
       actions.forEach((button) => {
         if (!button) return;
-        button.disabled = !hasImage;
-        button.setAttribute('aria-disabled', String(!hasImage));
+        button.disabled = !hasImage || (isFeaturedMode() && button.id === 'cropToggleBtn');
+        button.setAttribute('aria-disabled', String(button.disabled));
       });
 
       if (!hasImage && cropMode) {
@@ -5311,6 +5356,7 @@ natural 170 g</textarea>
     }
 
     window.toggleCropMode = function() {
+      if (isFeaturedMode()) return;
       if (!imagenObj) {
         setImageSearchStatus('Primero agrega una imagen para recortar.', true);
         return;
@@ -5768,9 +5814,9 @@ natural 170 g</textarea>
           lastCropRect = null;
           cropTool.reset();
           cropTool.rect = { x: imagenObj.x, y: imagenObj.y, w: imagenObj.w, h: imagenObj.h };
-          selected = 'img';
+          selected = isFeaturedMode() ? null : 'img';
           updateCropUI();
-          mostrarHeaderTools(true);
+          mostrarHeaderTools(!isFeaturedMode());
           updateView();
           captureStateChange(historyMessage);
           setImageSearchStatus(successStatus);
@@ -6002,7 +6048,7 @@ natural 170 g</textarea>
       if (mod && e.key.toLowerCase() === 'y') { e.preventDefault(); window.rehacerCambio(); return; }
       if (mod && e.key.toLowerCase() === 's') { e.preventDefault(); window.guardarDisenoEnArchivo(); return; }
       if (document.activeElement?.closest('button, select, summary, a, [contenteditable="true"]')) return;
-      if (isConsumoMode()) return;
+      if (isFixedLayout()) return;
       if (cropMode) return;
       const directEditValue = !writing ? getDirectTextEditValueFromKey(e) : null;
       if (directEditValue !== null) {
@@ -6077,7 +6123,7 @@ natural 170 g</textarea>
         })
     });
     promotionPicker = window.A4PromotionPicker.create({
-      promotions: ['dni', 'mercadopago', 'carrefour10', 'carrefour', 'consumo'].map((type) => ({
+      promotions: ['dni', 'mercadopago', 'carrefour10', 'carrefour', 'destacado', 'consumo'].map((type) => ({
         type,
         manual: type === 'consumo'
       })),

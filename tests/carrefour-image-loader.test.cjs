@@ -22,6 +22,7 @@ function fixture() {
     set src(value) { this.source = value; }
   }
   const context = vm.createContext({
+    isFeaturedMode: () => false,
     Image: DeferredImage,
     CANVAS_W: 900,
     imagenObj: previous,
