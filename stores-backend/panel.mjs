@@ -68,7 +68,7 @@ main{max-width:840px;padding:10px 14px 32px}header{margin:0 0 10px;padding:0;bor
 <div id="dash" hidden>
 <div id="scope"><label for="branch">TIENDA</label><select id="branch"></select><button id="refresh" aria-label="Actualizar">↻</button></div><nav aria-label="Período"><button data-days="1">Hoy</button><button data-days="7">7 días</button><button data-days="30">30 días</button></nav><select hidden id="period" aria-label="Período"><option value="1">Hoy</option><option value="7" selected>Últimos 7 días</option><option value="30">Últimos 30 días</option></select>
 
-<section id="hero"><div class="row"><select id="metric" aria-label="Métrica diaria"><option value="all">Acciones totales</option><option value="connector">Consultas 360</option><option value="alta">Nuevas tiendas</option><option value="elegir">Elecciones</option><option value="foto">Fotos agregadas</option><option value="png">Exportaciones PNG</option><option value="imprimir">Pedidos de impresión</option></select><span id="range"></span></div><div id="timeline"></div></section><div id="cards"></div><section id="connector"><div class="row"><div><h2>Conector 360</h2><b id="users360"></b><p id="stats360"></p></div><button id="see">Ver tiendas →</button></div><small>Consultas exitosas de la extensión, por tienda declarada. No incluye el buscador móvil.</small></section><div id="views"><button data-view="models">Carteles</button><button data-view="ring">Tiendas</button><button data-view="actions">Acciones</button></div><div class="grid">
+<section id="hero"><div class="row"><select id="metric" aria-label="Métrica diaria"><option value="all">Acciones totales</option><option value="connector">Consultas 360</option><option value="alta">Nuevas tiendas</option><option value="elegir">Carteles seleccionados</option><option value="foto">Fotos agregadas</option><option value="png">Exportaciones PNG</option><option value="imprimir">Pedidos de impresión</option></select><span id="range"></span></div><div id="timeline"></div></section><div id="cards"></div><section id="connector"><div class="row"><div><h2>Conector 360</h2><b id="users360"></b><p id="stats360"></p></div><button id="see">Ver tiendas →</button></div><small>Consultas exitosas de la extensión, por tienda declarada. No incluye el buscador móvil.</small></section><div id="views"><button data-view="models">Carteles</button><button data-view="ring">Tiendas</button><button data-view="actions">Acciones</button></div><div class="grid">
 <section><h2><span class="folio">02 / Cobertura</span>Tiendas activas</h2><div id="ring"></div></section>
 <section><h2><span class="folio">01 / Cartelería</span>Carteles más elegidos</h2><div id="models"></div></section>
 <section><h2><span class="folio">03 / Herramientas</span>Acciones por tipo</h2><div id="actions"></div></section></div>
@@ -77,7 +77,7 @@ main{max-width:840px;padding:10px 14px 32px}header{margin:0 0 10px;padding:0;bor
 <input id="find" type="search" aria-label="Buscar tienda" placeholder="Buscar por número o nombre"><div id="list"></div>
 </div><details id="help"><summary>Sobre los datos</summary><small>Tiendas declaradas. Se cuentan solicitudes de impresión, no copias. 360 incluye solo consultas exitosas de la extensión. Actividad desde el 30/12/26, conector desde el 31/12/26. Hora argentina.</small></details></div></main>
 <script nonce="NONCE_HERE">
-const $=id=>document.getElementById(id), names={dni:'Cuenta DNI',mercadopago:'Mercado Pago',carrefour:'Cuenta Digital Carrefour',carrefour10:'Carrefour Banco · 10%',destacado:'Producto destacado',consumo:'Consumo inmediato'},labels={elegir:'Elecciones',foto:'Fotos de Carrefour',png:'Exportaciones PNG',imprimir:'Pedidos de impresión',c360_pvp:'Precios · 360',c360_foto:'Fotos · 360'};
+const $=id=>document.getElementById(id), names={dni:'Cuenta DNI',mercadopago:'Mercado Pago',carrefour:'Cuenta Digital Carrefour',carrefour10:'Carrefour Banco · 10%',destacado:'Producto destacado',consumo:'Consumo inmediato'},labels={elegir:'Carteles seleccionados',foto:'Fotos de Carrefour',png:'Exportaciones PNG',imprimir:'Pedidos de impresión',c360_pvp:'Precios · 360',c360_foto:'Fotos · 360'};
 let data,secret='',serial=0,timer;
 function add(parent,tag,txt,cls=''){const el=document.createElement(tag);el.textContent=txt;el.className=cls;parent.append(el);return el}
 function row(parent,title,value){let r=add(parent,'div','','row');add(r,'span',title);add(r,'span',value,'num')}
@@ -209,7 +209,7 @@ function draw(){
  add(item,'span','','mini '+k).setAttribute('aria-hidden','true');
  const info=add(item,'div','');
  const stores=new Set(ev.filter(e=>e.cartel===k&&e.accion==='elegir').map(e=>e.tienda)).size;
- add(info,'span',id?(total?Math.round(n*100/total)+'%':'Sin elecciones'):stores+(stores===1?' tienda':' tiendas')+(total?' · '+Math.round(n*100/total)+'%':''),'rank');
+ add(info,'span',id?(total?Math.round(n*100/total)+'%':'Sin carteles seleccionados'):stores+(stores===1?' tienda':' tiendas')+(total?' · '+Math.round(n*100/total)+'%':''),'rank');
  row(info,names[k],n);
  const track=svg(info,'svg',{width:'100%',height:6,class:'track','aria-hidden':true});
  svg(track,'rect',{width:'100%',height:6,rx:3,fill:'#e7ecf6'});
@@ -223,7 +223,7 @@ function draw(){
  count++;const d=add($('list'),'details',''),summary=add(d,'summary',''),box=add(summary,'div','','store');add(box,'b',name);
  add(box,'small',acts.length?'Última actividad: '+date(acts[0].fecha):'Sin actividad registrada en el período');
  if(uses(acts))add(box,'b','360 · '+sum(acts,'c360_pvp')+' de precio · '+sum(acts,'c360_foto')+' de foto','tag');
- if(acts.length)add(box,'small','Elecciones: '+sum(acts,'elegir')+' · Impresión: '+sum(acts,'imprimir')+' · PNG: '+sum(acts,'png')+' · Fotos: '+sum(acts,'foto'));
+ if(acts.length)add(box,'small','Carteles seleccionados: '+sum(acts,'elegir')+' · Impresión: '+sum(acts,'imprimir')+' · PNG: '+sum(acts,'png')+' · Fotos: '+sum(acts,'foto'));
  if(id)d.open=true;
  else add(d,'button','Ver gráficos de esta tienda →','jump').onclick=()=>{$('branch').value=s.tienda;switchBranch();$('scope').scrollIntoView()};
  add(d,'p','Alta: '+date(s.alta)+' a las '+s.alta.slice(11,16));
