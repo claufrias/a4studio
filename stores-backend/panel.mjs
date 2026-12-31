@@ -62,20 +62,31 @@ main{max-width:840px;padding:10px 14px 32px}header{margin:0 0 10px;padding:0;bor
 #views{display:flex;gap:3px;padding:3px;background:#e7ecf6;border-radius:13px;margin-bottom:8px}#views button{flex:1;background:none;border:0;font-size:14px;color:#364968;padding:5px;min-height:40px}#views [aria-pressed=true]{background:white;color:#175de4;box-shadow:0 1px 4px #19396f1c;border-radius:10px}
 .grid{display:block;margin-bottom:0}.grid section{padding:4px 14px;border-radius:12px;margin-bottom:8px}.grid section:last-child{padding:15px}#models .ticket{padding:8px 0;gap:10px}#models .ticket:first-child{border:0}#models .ticket:last-child{padding-bottom:8px}.mini{width:30px;height:42px}#models .row{font-size:13px}#models .rank{font-size:10px;letter-spacing:0}#models .track{margin-top:3px;height:4px}#models .num{font-size:17px}#help{background:transparent;border:0;margin:0;padding:8px 2px;box-shadow:none;font-size:12px;color:#465a77}#help summary{display:inline-flex;min-height:38px}#help summary:after{font-size:14px}#help[open] summary:after{content:'−'}#help small{font-size:12px}
 @media(max-width:360px){#cards button{font-size:11px}main{padding:8px}#see{font-size:11px}#connector h2{font-size:12px}}
-</style><main><header><b><i>A4</i> Studio</b><small id="stamp"></small><button id="exit" hidden>Salir</button></header>
+#overview{background:white;display:grid;grid-template-columns:repeat(3,1fr);border:1px solid #dae4f6;border-radius:14px;margin:12px 0;padding:14px 0}
+#overview div{text-align:center;font-size:12px;color:#475d7f;font-weight:600}#overview div+div{border-left:1px solid #dae4f6}#overview b{display:block;color:#122449;font-size:24px;margin-bottom:3px;letter-spacing:-.6px}#overview div:nth-child(2) b{color:#175de4}
+#dash .grid h2{display:block;font-size:16px;margin:0 0 12px}#dash .grid .folio{display:none}
+#hero>.row{flex-wrap:wrap;gap:4px}#metric{max-width:100%;font-size:15px}#range{font-size:12px}
+#timeline .notice{font-size:14px;color:#fff;margin:6px 0 10px;grid-column:2}
+#connector #stats360{color:#405576}#views{margin-top:16px}
+#list .store small{line-height:1.45}#list .store{overflow-wrap:anywhere}
+#dash #cards button{line-height:1.2;min-height:76px;padding:6px 2px;white-space:normal}
+#dash #cards strong{margin-bottom:4px}
+#actions p,#models p{font-size:14px;color:#465a77}
+@media(max-width:480px){#hero>.row{align-items:start;flex-direction:column}#overview div{font-size:11px}#dash #cards button{font-size:11px}#timeline>svg{max-height:122px}#cards button strong{font-size:20px}}
+.grid section:has(>#ring[hidden]){display:none!important}#dash [hidden]{display:none!important}#dash #connector .row{min-width:0}#users360{display:block}header b{white-space:nowrap}header b span{font-size:16px;letter-spacing:-.4px;font-weight:600;color:#354b70}header{flex-wrap:wrap}header #exit{margin-left:auto}@media(max-width:460px){header{gap:2px 6px}header b{font-size:18px;letter-spacing:-.8px}header b span{font-size:14px}header #stamp{order:3;flex-basis:100%;margin:0}header #stamp:empty{display:none}header #stamp:not(:empty):before{content:"Actualizado "}}@media(max-width:350px){header b span{font-size:13px}header #exit{padding:4px}}</style><main><header><b><i>A4</i> Studio <span>| Panel de Control</span></b><small id="stamp"></small><button id="exit" hidden>Salir</button></header>
 <form id="login"><h1>Panel privado</h1><p>Ingresá tu clave para consultar la actividad por tienda.</p><label>Clave de acceso<input required id="key" autocomplete="current-password" type="password" autocapitalize="none" spellcheck="false"></label><button id="enter">Entrar</button></form>
 <p id="error" role="alert"></p>
 <div id="dash" hidden>
 <div id="scope"><label for="branch">TIENDA</label><select id="branch"></select><button id="refresh" aria-label="Actualizar">↻</button></div><nav aria-label="Período"><button data-days="1">Hoy</button><button data-days="7">7 días</button><button data-days="30">30 días</button></nav><select hidden id="period" aria-label="Período"><option value="1">Hoy</option><option value="7" selected>Últimos 7 días</option><option value="30">Últimos 30 días</option></select>
 
-<section id="hero"><div class="row"><select id="metric" aria-label="Métrica diaria"><option value="all">Acciones totales</option><option value="connector">Consultas 360</option><option value="alta">Nuevas tiendas</option><option value="elegir">Carteles seleccionados</option><option value="foto">Fotos agregadas</option><option value="png">Exportaciones PNG</option><option value="imprimir">Pedidos de impresión</option></select><span id="range"></span></div><div id="timeline"></div></section><div id="cards"></div><section id="connector"><div class="row"><div><h2>Conector 360</h2><b id="users360"></b><p id="stats360"></p></div><button id="see">Ver tiendas →</button></div><small>Consultas exitosas de la extensión, por tienda declarada. No incluye el buscador móvil.</small></section><div id="views"><button data-view="models">Carteles</button><button data-view="ring">Tiendas</button><button data-view="actions">Acciones</button></div><div class="grid">
+<div id="overview"></div><section id="hero"><div class="row"><select id="metric" aria-label="Métrica diaria"><option value="all">Acciones totales</option><option value="connector">Consultas 360</option><option value="alta">Altas de tiendas</option><option value="elegir">Carteles seleccionados</option><option value="foto">Fotos agregadas</option><option value="png">Exportaciones PNG</option><option value="imprimir">Pedidos de impresión</option></select><span id="range"></span></div><div id="timeline"></div></section><div id="cards"></div><section id="connector"><div class="row"><div><h2>Conector 360</h2><b id="users360"></b><p id="stats360"></p></div><button id="see">Ver tiendas →</button></div><small>Consultas exitosas de la extensión, por tienda declarada. No incluye el buscador móvil.</small></section><div id="views"><button data-view="ring">Tiendas</button><button data-view="models">Carteles</button><button data-view="actions">Acciones</button></div><div class="grid">
 <section><h2><span class="folio">02 / Cobertura</span>Tiendas activas</h2><div id="ring"></div></section>
 <section><h2><span class="folio">01 / Cartelería</span>Carteles más elegidos</h2><div id="models"></div></section>
 <section><h2><span class="folio">03 / Herramientas</span>Acciones por tipo</h2><div id="actions"></div></section></div>
 <div id="directory">
 <div class="row"><b id="count"></b><select id="filter" aria-label="Actividad"><option value="all">Todas</option><option value="yes">Con actividad</option><option value="connector">Conector 360</option><option value="no">Sin actividad</option></select></div>
 <input id="find" type="search" aria-label="Buscar tienda" placeholder="Buscar por número o nombre"><div id="list"></div>
-</div><details id="help"><summary>Sobre los datos</summary><small>Tiendas declaradas. Se cuentan solicitudes de impresión, no copias. 360 incluye solo consultas exitosas de la extensión. Actividad desde el 30/12/26, conector desde el 31/12/26. Hora argentina.</small></details></div></main>
+</div><details id="help"><summary>Sobre los datos</summary><small>Registradas: total histórico. Activas: con acciones en el período. Nuevas: altas del período. Las tiendas se ordenan por cantidad de acciones. El registro no cuenta como uso. Se cuentan solicitudes de impresión, no copias. 360 incluye solo consultas exitosas de la extensión. Actividad desde el 30/12/26, conector desde el 31/12/26. Hora argentina.</small></details></div></main>
 <script nonce="NONCE_HERE">
 const $=id=>document.getElementById(id), names={dni:'Cuenta DNI',mercadopago:'Mercado Pago',carrefour:'Cuenta Digital Carrefour',carrefour10:'Carrefour Banco · 10%',destacado:'Producto destacado',consumo:'Consumo inmediato'},labels={elegir:'Carteles seleccionados',foto:'Fotos de Carrefour',png:'Exportaciones PNG',imprimir:'Pedidos de impresión',c360_pvp:'Precios · 360',c360_foto:'Fotos · 360'};
 let data,secret='',serial=0,timer;
@@ -101,16 +112,17 @@ function charts(ev,map){
  const ring=$('ring'),timeline=$('timeline'),actions=$('actions');
  for(const box of [ring,timeline,actions])box.replaceChildren();
  const single=!!$('branch').value;
- const total=single?Number($('period').value):data.stores.length,active=single?new Set(ev.map(x=>x.fecha)).size:map.size,pct=total?Math.round(active*100/total):0;
+ const total=single?Math.min(Number($('period').value),1+Math.round((Date.parse(day(data.now))-Date.parse(data.stores[0].alta.slice(0,10)))/86400000)):data.stores.length,active=single?new Set(ev.map(x=>x.fecha)).size:map.size,pct=total?Math.round(active*100/total):0;
  const donut=svg(ring,'svg',{viewBox:'0 0 120 120',width:118,height:118,role:'img','aria-label':active+' de '+total+(single?' días con actividad':' tiendas con actividad')});
  const base={cx:60,cy:60,r:49,fill:'none','stroke-width':13};
  svg(donut,'circle',{...base,stroke:'#e6ebf5'});
  if(active)svg(donut,'circle',{...base,stroke:'#175de4',transform:'rotate(-90 60 60)',pathLength:100,'stroke-dasharray':(100*active/total)+' 100'});
  svg(donut,'text',{x:60,y:68,'text-anchor':'middle','font-size':24,'font-weight':750,fill:'#14213c'}).textContent=total?pct+'%':'—';
  const legend=add(ring,'div','');
- add(legend,'b',active+' con actividad','used');add(legend,'b',(total-active)+' sin registros','idle');
- add(legend,'small',single?'Días del período':'Tiendas registradas');
- bars(actions,Object.entries(labels).map(([k,v])=>[v,sum(ev,k)]));
+ add(legend,'b',active+' con actividad','used');add(legend,'b',(total-active)+' sin actividad','idle');
+ add(legend,'small',single?'Días desde el alta en el período':'Tiendas registradas');
+ const breakdown=Object.entries(labels).map(([k,v])=>[v,sum(ev,k)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
+ if(breakdown.length)bars(actions,breakdown);else add(actions,'p','No se registraron acciones en estas fechas.');
  trend(ev)
 }
 function uses(group){return sum(group,'c360_pvp')+sum(group,'c360_foto')}
@@ -127,6 +139,9 @@ function trend(ev){
  const top=add(timeline,'div','','row');
  add(top,'strong',series.reduce((a,b)=>a+(b.n||0),0).toLocaleString('es-AR'));
  const label=add(top,'div','','dayLabel');
+ if(days===1||!series.some(x=>x.n>0)){
+ add(timeline,'div',days===1?'Total de hoy':metric==='alta'?'Sin altas en estas fechas.':metric==='all'?'Sin actividad registrada en estas fechas.':'Sin registros para esta métrica.','notice');return
+ }
  const s=svg(timeline,'svg',{viewBox:'0 0 300 124',width:'100%',role:'img','aria-label':series.map(x=>date(x.d)+': '+(x.n??'sin datos')).join('; ')});
  const grad=svg(svg(s,'defs',{}),'linearGradient',{id:'fade',x1:0,y1:0,x2:0,y2:1});
  svg(grad,'stop',{offset:'0%','stop-color':'#b9d0f7','stop-opacity':.36});
@@ -172,9 +187,9 @@ function view(key){
  $('directory').hidden=key!=='ring'
 }
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>view(b.dataset.view));
-view('models');
+view('ring');
 function switchBranch(){
- view('models');
+ view('ring');
  $('find').value='';$('filter').value='all';
  if($('branch').value&&$('metric').value==='alta')$('metric').value='all';
  draw()
@@ -192,8 +207,19 @@ function draw(){
  $('stamp').textContent=new Date(data.now-10800000).toISOString().slice(11,16)+' ART';
  $('range').textContent=start===end?date(end):date(start).slice(0,5)+' al '+date(end).slice(0,5);
  const map=new Map();for(const e of ev){if(!map.has(e.tienda))map.set(e.tienda,[]);map.get(e.tienda).push(e)}
+ const overview=$('overview');overview.replaceChildren();
+ function stat(label,value){const box=add(overview,'div','');add(box,'b',value);add(box,'span',label)}
+ if(id){
+ stat('Alta',date(data.stores[0].alta).slice(0,5));
+ stat('Días activos',new Set(ev.map(x=>x.fecha)).size);
+ stat('Último uso',ev.length?date(ev.map(x=>x.fecha).sort().at(-1)).slice(0,5):'—')
+ }else{
+ stat('Registradas',data.stores.length);
+ stat('Activas',map.size);
+ stat('Nuevas',data.stores.filter(s=>s.alta.slice(0,10)>=start&&s.alta.slice(0,10)<=end).length)
+ }
  for(const id of ['cards','models','list'])$(id).replaceChildren();
- for(const [title,key] of [['Carteles','elegir'],['Fotos','foto'],['Imprimir','imprimir'],['PNG','png']]){
+ for(const [title,key] of [['Carteles','elegir'],['Fotos','foto'],['Impresión','imprimir'],['PNG','png']]){
  const button=add($('cards'),'button',title);add(button,'strong',sum(ev,key));
  button.setAttribute('aria-pressed',String($('metric').value===key));
  button.onclick=()=>{$('metric').value=$('metric').value===key?'all':key;draw();$('cards').children[['elegir','foto','imprimir','png'].indexOf(key)].focus({preventScroll:true})}
@@ -202,6 +228,11 @@ function draw(){
  $('users360').textContent=id?uses(ev)+(uses(ev)===1?' consulta':' consultas'):connected+(connected===1?' tienda':' tiendas')+' de '+data.stores.length;
  $('stats360').textContent=uses(ev)?'Precios: '+sum(ev,'c360_pvp')+' · Fotos: '+sum(ev,'c360_foto'):'Sin consultas';
  charts(ev,map);
+ $('ring').hidden=!id&&data.stores.length<2;
+ $('ring').parentElement.querySelector('h2').hidden=$('ring').hidden;
+ $('find').hidden=!!id||data.stores.length<5;
+ $('filter').hidden=!!id||data.stores.length<2;
+ $('see').hidden=!!id||!connected||data.stores.length<2;
  const ranking=Object.keys(names).map(k=>[k,sum(ev.filter(e=>e.cartel===k),'elegir')]).sort((a,b)=>b[1]-a[1]);
  const total=sum(ev,'elegir');
  for(const [k,n] of ranking){if(!n)continue;
@@ -216,28 +247,29 @@ function draw(){
  svg(track,'rect',{width:100*n/(total||1)+'%',height:6,rx:3,fill:'#175de4'})
  }
  if(!sum(ev,'elegir'))add($('models'),'p','Sin carteles elegidos.');
+ const score=s=>(map.get(s.tienda)||[]).reduce((n,e)=>n+Number(e.cantidad),0);
  let count=0;
- for(const s of data.stores){
+ for(const s of [...data.stores].sort((a,b)=>score(b)-score(a)||b.alta.localeCompare(a.alta))){
  const acts=map.get(s.tienda)||[],name=s.tienda+' · '+(s.nombre||'Nombre no identificado');
  if(!norm(name).includes(norm($('find').value.trim()))||!['all',acts.length?'yes':'no',uses(acts)?'connector':''].includes($('filter').value))continue;
  count++;const d=add($('list'),'details',''),summary=add(d,'summary',''),box=add(summary,'div','','store');add(box,'b',name);
- add(box,'small',acts.length?'Última actividad: '+date(acts[0].fecha):'Sin actividad registrada en el período');
+ add(box,'small',acts.length?'Última actividad: '+date(acts.map(x=>x.fecha).sort().at(-1)):'Sin actividad registrada en el período');
  if(uses(acts))add(box,'b','360 · '+sum(acts,'c360_pvp')+' de precio · '+sum(acts,'c360_foto')+' de foto','tag');
- if(acts.length)add(box,'small','Carteles seleccionados: '+sum(acts,'elegir')+' · Impresión: '+sum(acts,'imprimir')+' · PNG: '+sum(acts,'png')+' · Fotos: '+sum(acts,'foto'));
+ if(acts.length)add(box,'small','Carteles: '+sum(acts,'elegir')+' · Impresión: '+sum(acts,'imprimir')+' · PNG: '+sum(acts,'png')+' · Fotos: '+sum(acts,'foto'));
  if(id)d.open=true;
  else add(d,'button','Ver gráficos de esta tienda →','jump').onclick=()=>{$('branch').value=s.tienda;switchBranch();$('scope').scrollIntoView()};
  add(d,'p','Alta: '+date(s.alta)+' a las '+s.alta.slice(11,16));
- for(const [k,v] of Object.entries(names)){const group=acts.filter(e=>e.cartel===k);if(!group.length)continue;const card=add(d,'section','');add(card,'b',v);bars(card,Object.entries(labels).map(([a,l])=>[l,sum(group,a)]))}
+ for(const [k,v] of Object.entries(names)){const group=acts.filter(e=>e.cartel===k);if(!group.length)continue;const card=add(d,'section','');add(card,'b',v);bars(card,Object.entries(labels).map(([a,l])=>[l,sum(group,a)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]))}
  }
  $('count').textContent=count===1?'1 tienda':count+' tiendas';if(!count)add($('list'),'p','No hay tiendas que coincidan.');
 }
-function closePanel(){view('models');$('help').open=false;serial++;clearTimeout(timer);secret='';data=null;source=null;$('branch').replaceChildren();$('login').reset();$('find').value='';$('filter').value='all';$('dash').hidden=$('exit').hidden=true;$('login').hidden=false;$('enter').disabled=$('refresh').disabled=false;for(const id of ['users360','stats360','timeline','ring','actions','cards','models','list','stamp','count','error'])$(id).replaceChildren()}
+function closePanel(){view('ring');$('help').open=false;serial++;clearTimeout(timer);secret='';data=null;source=null;$('branch').replaceChildren();$('login').reset();$('find').value='';$('filter').value='all';$('dash').hidden=$('exit').hidden=true;$('login').hidden=false;$('enter').disabled=$('refresh').disabled=false;for(const id of ['overview','users360','stats360','timeline','ring','actions','cards','models','list','stamp','count','error'])$(id).replaceChildren()}
 async function load(){
  const id=++serial;$('error').textContent='';$('enter').disabled=$('refresh').disabled=true;
  try{const res=await fetch('/panel/data',{method:'POST',headers:{Authorization:'Bearer '+secret},cache:'no-store',redirect:'error',signal:AbortSignal.timeout(15000)});
  if(id!==serial)return;
  if(!res.ok){closePanel();$('error').textContent=res.status===401?'Clave incorrecta.':'Panel no disponible. Intentá más tarde.';return}
- const result=await res.json();if(id!==serial)return;if(!data)$('metric').value=result.events.length?'all':'alta';const selected=$('branch').value;
+ const result=await res.json();if(id!==serial)return;if(!data)$('metric').value='all';const selected=$('branch').value;
  source=result;$('branch').replaceChildren(new Option('Todas las tiendas',''));
  for(const x of [...result.stores].sort((a,b)=>Number(a.tienda)-Number(b.tienda)))$('branch').add(new Option(x.tienda+' · '+(x.nombre||'Nombre no identificado'),x.tienda));
  if(result.stores.some(x=>x.tienda===selected))$('branch').value=selected;
