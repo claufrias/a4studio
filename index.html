@@ -462,9 +462,9 @@ natural 170 g</textarea>
 <script src="promotion-picker.js?v=20261230"></script>
 <script src="featured-poster.js?v=5"></script>
 <script src="carrefour360.js?v=20261027-images"></script>
-<script src="carrefour-images-ui.js?v=20261230-fotos"></script>
+<script src="carrefour-images-ui.js?v=20261231-connector"></script>
 <script src="carrefour-onboarding.js?v=20261027-install-ready"></script>
-<script src="store-usage.js?v=1"></script>
+<script src="store-usage.js?v=2"></script>
 <script src="store-registration.js?v=2"></script>
 <script>window.A4_STORE_REGISTRY_ENDPOINT = "https://a4studio-tiendas.friasclaudio96.workers.dev/registrar";</script>
 <script>
@@ -4390,7 +4390,9 @@ natural 170 g</textarea>
       syncCarrefourControls();
       setCarrefourStatus('Consultando descripción y PVP en Pricing…', 'pending');
       try {
+        const lookupPoster = fondoActual;
         const product = await carrefourClient.lookup(target.ean);
+        window.A4Usage?.count('c360_pvp',lookupPoster);
         if (generation !== carrefourLookupGeneration || !carrefourConnected || !sameCarrefourTarget(target)) return;
         if (isRestoringState || historyTransitionInProgress || activeEditor) {
           setCarrefourStatus('Terminá de editar el cartel y volvé a actualizar el producto.', 'idle');
@@ -6240,6 +6242,7 @@ natural 170 g</textarea>
         && current.consumo === target.consumo && current.image === target.image;
     };
     window.A4CarrefourImagesUi.start({
+      onConnectorSuccess: () => window.A4Usage?.count('c360_foto',fondoActual),
       getTarget: imageTarget,
       isCurrentTarget: isCurrentImageTarget,
       canApply: canUseCarrefourImage,

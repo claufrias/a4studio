@@ -1,6 +1,6 @@
 (() => {
   const types = ['dni','mercadopago','carrefour10','carrefour','destacado','consumo'];
-  const actions = ['elegir','imprimir','png','foto'];
+  const actions = ['elegir','imprimir','png','foto','c360_pvp','c360_foto'];
   function storeNumber() {
     try { return window.A4StoreRegistration.readRecord(window.localStorage)?.store; }
     catch { return null; }

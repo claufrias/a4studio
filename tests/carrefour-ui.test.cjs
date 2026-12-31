@@ -63,7 +63,7 @@ function setup(options = {}) {
       for (const request of requests) if (!request.settled) request.reject(makeError('CANCELLED'));
     }
   };
-  const environment = {
+  const environment = { window: {}, fondoActual: "destacado",
     document, carrefourClient,
     carrefourConnected: true, carrefourConnecting: false,
     carrefourLookupPending: false, carrefourLookupTimer: null, carrefourLookupGeneration: 0,
@@ -290,4 +290,12 @@ test('un GTIN de 14 dígitos se consulta completo mediante la entrada automátic
   await refresh;
   assert.equal(field('productoEan').value, ean);
   assert.equal(field('producto').value, product().descripcion);
+});
+
+test('consulta del conector solo informa acción y modelo tras respuesta exitosa', async()=>{
+ const {context,requests}=setup();const hits=[];
+ context.window.A4Usage={count:(...args)=>hits.push(args)};
+ const one=context.refreshCarrefourProduct();requests[0].resolve(product());await one;
+ const two=context.refreshCarrefourProduct();requests[1].reject(new Error('offline'));await two;
+ assert.deepEqual(hits,[['c360_pvp','destacado']]);
 });

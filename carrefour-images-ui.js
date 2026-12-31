@@ -37,7 +37,7 @@
       image(ean){
         if(win.document.body.matches('.phone-manual, .mobile-ui')) return phone.image(ean);
         desktop ||= win.A4Carrefour360.createClient();
-        return desktop.image(ean);
+        return desktop.image(ean).then(result=>({...result,viaConnector:true}));
       },
       destroy(){phone.destroy();desktop?.destroy();}
     };
@@ -90,6 +90,7 @@
           status.textContent = 'El cartel cambió durante la búsqueda. Volvé a buscar la foto del producto actual.';
           return;
         }
+        if(result.viaConnector===true) options.onConnectorSuccess?.();
         candidate = { result, target };
         image.src = result.imageDataUrl;
         image.alt = result.descripcion;

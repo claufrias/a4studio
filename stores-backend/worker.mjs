@@ -43,7 +43,7 @@ export default {
         if (!data || Object.keys(data).length !== 3 || typeof data.store !== 'string' ||
             !/^[1-9][0-9]{0,4}$/.test(data.store) ||
             !['dni','mercadopago','carrefour10','carrefour','destacado','consumo'].includes(data.poster) ||
-            !['elegir','imprimir','png','foto'].includes(data.action)) return reply(400,{ok:false},origin);
+            !['elegir','imprimir','png','foto','c360_pvp','c360_foto'].includes(data.action)) return reply(400,{ok:false},origin);
         await env.DB.prepare(`INSERT INTO store_usage(day_art,store_number,poster,action)
           SELECT date('now','-3 hours'),store_number,?2,?3 FROM stores WHERE store_number=?1
           ON CONFLICT(day_art,store_number,poster,action) DO UPDATE SET total=total+1`)

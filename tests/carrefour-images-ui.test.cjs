@@ -29,7 +29,7 @@ function picture(ean = '0012345678905', overrides = {}) {
     source: 'Carrefour.com.ar', ...overrides };
 }
 
-function fixture(t, { ignoreCancel = false, applyImage } = {}) {
+function fixture(t, { ignoreCancel = false, onConnectorSuccess, applyImage } = {}) {
   const elements = Object.fromEntries(['Search', 'Preview', 'Photo', 'Caption', 'Source', 'Use', 'Status']
     .map((name) => [name, new Element()]));
   elements.Preview.hidden = true;
@@ -55,7 +55,7 @@ function fixture(t, { ignoreCancel = false, applyImage } = {}) {
   };
   const controller = start({
     targetWindow: { document: { getElementById: (id) => elements[id.replace('carrefourImage', '')] } },
-    client,
+    client, onConnectorSuccess,
     getTarget: () => ({ ...current }),
     isCurrentTarget: (target) => ['pageId', 'ean', 'consumo', 'image'].every((key) => current[key] === target[key]),
     canApply: () => allowed,
@@ -248,4 +248,10 @@ test('destruir la integración cancela búsquedas y retira los controles', async
   assert.equal(f.elements.Preview.hidden, true);
   assert.equal(f.applications.length, 0);
   assert.equal(f.destroyed(), true);
+});
+
+test('solo una foto devuelta por la extensión suma consulta de conector',async t=>{
+ let n=0; const f=fixture(t,{onConnectorSuccess:()=>n++});
+ await f.find();assert.equal(n,0);
+ await f.find({...picture(),viaConnector:true});assert.equal(n,1);
 });
