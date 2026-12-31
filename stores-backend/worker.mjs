@@ -10,7 +10,7 @@ export default {
   async fetch(request, env) {
     const origin = request.headers.get('Origin');
     const path = new URL(request.url).pathname;
-    if (path !== '/registrar') return reply(404, { ok:false }, origin);
+    if (path !== '/registrar' && path !== '/uso') return reply(404, { ok:false }, origin);
     if (origin !== APP_ORIGIN) return reply(403, { ok:false }, origin);
     if (request.method === 'OPTIONS') {
       return new Response(null, { status: 204, headers: {
@@ -37,6 +37,17 @@ export default {
       for (const chunk of chunks) { buffer.set(chunk, offset); offset += chunk.byteLength; }
       let data;
       try { data = JSON.parse(new TextDecoder().decode(buffer)); } catch (_) { return reply(400, { ok:false }, origin); }
+      if (path === '/uso') {
+        if (!data || Object.keys(data).length !== 3 || typeof data.store !== 'string' ||
+            !/^[1-9][0-9]{0,4}$/.test(data.store) ||
+            !['dni','mercadopago','carrefour10','carrefour','destacado','consumo'].includes(data.poster) ||
+            !['elegir','imprimir','png','foto'].includes(data.action)) return reply(400,{ok:false},origin);
+        await env.DB.prepare(`INSERT INTO store_usage(day_art,store_number,poster,action)
+          SELECT date('now','-3 hours'),store_number,?2,?3 FROM stores WHERE store_number=?1
+          ON CONFLICT(day_art,store_number,poster,action) DO UPDATE SET total=total+1`)
+          .bind(data.store,data.poster,data.action).run();
+        return reply(200,{ok:true},origin);
+      }
       if (!data || Object.keys(data).length !== 1 || typeof data.store !== 'string' || !/^[1-9][0-9]{0,4}$/.test(data.store)) {
         return reply(400, { ok:false }, origin);
       }

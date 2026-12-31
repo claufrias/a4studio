@@ -43,15 +43,16 @@
       if(problem)return alert(problem);
       exporter.disabled=true;
       try{
+        const poster=api.page().fondoActual;
         const canvas=api.preview();
         const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
         if(!blob) throw Error();
         const file=new File([blob],'A4-cartel-'+$('pagesCounter').textContent.split(' ')[0]+'.png',{type:'image/png'});
         if(navigator.share && navigator.canShare?.({files:[file]})){
-          try{await navigator.share({files:[file]});return;}catch(e){if(e.name==='AbortError')return;}
+          try{await navigator.share({files:[file]});root.A4Usage?.count('png',poster);return;}catch(e){if(e.name==='AbortError')return;}
         }
         const a=document.createElement('a');
-        a.href=URL.createObjectURL(blob);a.download=file.name;body.append(a);a.click();a.remove();
+        a.href=URL.createObjectURL(blob);a.download=file.name;body.append(a);a.click();a.remove();root.A4Usage?.count('png',poster);
         setTimeout(()=>URL.revokeObjectURL(a.href),60000);
       } catch(e){alert('No se pudo guardar la imagen. Probá Proyecto → Imprimir.');}
       finally{exporter.disabled=false;}
