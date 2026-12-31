@@ -3,6 +3,7 @@
   "main": "worker.mjs",
   "compatibility_date": "2026-12-30",
   "workers_dev": true,
+  "vars": { "PANEL_KEY_SHA256": "7c031db6c81768ee8d64c812528a2c0920c2b5481217fea93ece1fe23583305a" },
   "observability": {
     "enabled": false
   },

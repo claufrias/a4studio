@@ -1,3 +1,4 @@
+import { panel } from './panel.mjs';
 const APP_ORIGIN = 'https://claufrias.github.io';
 
 function reply(status, data, origin) {
@@ -10,6 +11,7 @@ export default {
   async fetch(request, env) {
     const origin = request.headers.get('Origin');
     const path = new URL(request.url).pathname;
+    if (path === '/panel' || path === '/panel/data') return panel(request, env, path);
     if (path !== '/registrar' && path !== '/uso') return reply(404, { ok:false }, origin);
     if (origin !== APP_ORIGIN) return reply(403, { ok:false }, origin);
     if (request.method === 'OPTIONS') {
